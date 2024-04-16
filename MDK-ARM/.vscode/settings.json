@@ -1,0 +1,13 @@
+{
+    "files.associations": {
+        "robo_shoot.h": "c",
+        "robo_usb.h": "c",
+        "robo_aa.h": "c",
+        "main.h": "c",
+        "robo_control.h": "c",
+        "robo_gimbal.h": "c",
+        "robo_chassis.h": "c",
+        "can_if.h": "c",
+        "cstdlib": "c"
+    }
+}

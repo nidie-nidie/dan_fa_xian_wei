@@ -1,0 +1,214 @@
+#include "Dji_Motor.h"
+#include "stdlib.h"
+/**
+ * @brief 电机控制数据最大值
+ */
+const int16_t dji_motor_control_max[4] =
+		{
+				16384, // DJI_Motor_C620
+				10000, // DJI_Motor_C610
+				30000, // DJI_Motor_GM6020
+				32767  // DJI_Motor_820R
+};
+const float dji_motor_torque_constant[4] =
+		{
+				0.3,	 // DJI_Motor_M3508
+				0.18,	 // DJI_Motor_M2006
+				0.741,   // DJI_Motor_GM6020
+				0.202	 // DJI_Motor_M3510
+};
+/**
+ * @brief 电机减速比
+ */
+const float dji_motor_gear_ratio[4] =
+		{
+				19,	 // DJI_Motor_M3508
+				36,	 // DJI_Motor_M2006
+				4,   // DJI_Motor_GM6020
+				19   // DJI_Motor_M3510
+};
+DJI_Motor_Tx_Buffer_t DJI_Motor_Tx[MAX_SEND_ID_NUM];
+
+static void DJI_Motor_Timeout_Callback(Dji_Motor_t *config)
+{
+	DJI_Motor_Send(config, 0);
+	config->motor.position = 0;
+	config->motor.speed = 0;
+	config->motor.torque = 0;
+	config->motor.temperature = 0;
+	config->motor.position_gear = 0;
+	config->motor.speed_gear = 0;
+}
+
+/**
+ * @brief 大疆电调的接收回调函数
+ * @param[out] motor 大疆电机句柄
+ * @param[in] id id号
+ * @param[in] data 接收到的数据
+ */
+void DJI_Motor_Callback(Dji_Motor_t *motor, Massage_Pack_t const *const massage_pack)
+{
+	uint8_t *data, longth;
+	longth = Get_Massage_Pack_Data(massage_pack, (void**)&data);
+	if (longth != 8)
+		return;
+	Position_Update(&motor->motor,((int16_t)(data[0] << 8) | data[1]) * 2 * PI / 8192.0f);
+	motor->motor.speed = RPM2Rads((int16_t)(data[2] << 8) | data[3]);
+	motor->motor.torque = ((int16_t)(data[4] << 8) | data[5]) * (dji_motor_torque_constant[motor->motor_type] / dji_motor_gear_ratio[motor->motor_type] * motor->motor.gear_ratio) * 0.0001f;
+	motor->motor.temperature = data[6];
+	motor->motor.speed_gear = motor->motor.speed / motor->motor.gear_ratio;
+	SEML_Feed_WitchDog(motor);
+}
+
+/**
+ * @brief 大疆电调的发送缓存初始化函数
+ * @param[in] motor 大疆电机句柄
+ * @param[in] tx_ID 发送id
+ * @return 发送缓存指针
+ */
+static DJI_Motor_Tx_Buffer_t *DJI_Motor_TxBuffer_Init(Dji_Motor_t *motor, uint16_t tx_ID)
+{
+	// 发送配置和发送id融合后进行遍历
+	uint32_t temp = ((uint32_t)motor->tx_config.can_handle & 0x0000ffff) | (tx_ID << 16);
+	for (uint16_t i = 0; i < MAX_SEND_ID_NUM; i++)
+	{
+		// 命中或者未找到
+		if (DJI_Motor_Tx[i].hash == temp || DJI_Motor_Tx[i].hash == NULL)
+		{
+			DJI_Motor_Tx[i].hash = temp;
+			return &DJI_Motor_Tx[i];
+		}
+	}
+	return NULL;
+}
+
+/**
+ * @brief 获取电机发送报文id
+ * @param[in] motor_type 电机类型
+ * @param[in] ID id号
+ * @param[out] tx_num 在发送缓存数组位置
+ * @return 发送报文id
+ */
+static uint16_t Get_DJI_Motor_TX_ID(DJI_motor_type motor_type, uint16_t ID, uint8_t *tx_num)
+{
+	assert_param(tx_num != NULL);
+	assert_param(IS_DJI_Motor_type(motor_type));
+	*tx_num = ((ID - 1) & 0x03) << 1;
+	switch (motor_type)
+	{
+	case DJI_Motor_C610:
+	case DJI_Motor_C620:
+		assert_param(IS_DJI_C620_C610_GM6020_ID(ID));
+		if (ID <= 4)
+			return 0x200;
+		else
+			return 0x1FF;
+	case DJI_Motor_GM6020:
+		assert_param(IS_DJI_C620_C610_GM6020_ID(ID));
+		if (ID <= 4)
+			return 0x1FF;
+		else
+			return 0x2FF;
+	case DJI_Motor_820R:
+		assert_param(IS_DJI_820R_ID(ID));
+		return 0x200;
+	}
+	assert_param(0);
+	return 0;
+}
+
+/**
+ * @brief 大疆电机初始化
+ *
+ * @param[in,out] motor 大疆电机句柄(不能为临时变量)
+ * @param[in] motor_type 电机类型
+ * @param[in] ID 电机设置的id
+ * @param[in,out] can_handle can句柄
+ * @return 电机句柄
+ */
+Motor_t *DJI_Motor_Init(Dji_Motor_t *motor, DJI_motor_type motor_type, uint16_t ID, Can_Handle_t *can_handle)
+{
+	assert_param(motor != NULL);
+	assert_param(can_handle != NULL);
+	assert_param(can_handle->hcan != NULL);
+	assert_param(IS_DJI_Motor_type(motor_type));
+	motor->motor_type = motor_type;
+	// 订阅报文消息
+	switch (motor_type)
+	{
+	case DJI_Motor_C610:
+	case DJI_Motor_C620:
+		assert_param(IS_DJI_C620_C610_GM6020_ID(ID));
+		motor->motor.gear_ratio = dji_motor_gear_ratio[DJI_Motor_C620];
+		SEML_CAN_RxMassage_Register(can_handle, 0x200 + ID, (massage_callback_fun_t)DJI_Motor_Callback, motor);
+		break;
+	case DJI_Motor_GM6020:
+		assert_param(IS_DJI_C620_C610_GM6020_ID(ID));
+		motor->motor.gear_ratio = dji_motor_gear_ratio[DJI_Motor_GM6020];
+		SEML_CAN_RxMassage_Register(can_handle, 0x204 + ID, (massage_callback_fun_t)DJI_Motor_Callback, motor);
+		break;
+	case DJI_Motor_820R:
+		assert_param(IS_DJI_820R_ID(ID));
+		motor->motor.gear_ratio = dji_motor_gear_ratio[DJI_Motor_820R];
+		SEML_CAN_RxMassage_Register(can_handle, 0x200 + ID, (massage_callback_fun_t)DJI_Motor_Callback, motor);
+		break;
+	}
+	// 配置can句柄
+	motor->tx_config.can_handle = can_handle;
+	// 按照id和发送句柄来分配缓存
+	motor->tx_config.id = Get_DJI_Motor_TX_ID(motor_type, ID, &motor->tx_config.num);
+	motor->tx_config.buffer = DJI_Motor_TxBuffer_Init(motor, motor->tx_config.id);
+	// 注册看门狗
+	SEML_WitchDog_Register(motor, DJI_MOTOR_TIMEOUT, DJI_Motor_Timeout_Callback);
+	// 初始化电机数据结构体
+	Motor_Init(&motor->motor, (Motor_Send_Data_t)DJI_Motor_Send, motor);
+	return &motor->motor;
+}
+
+/**
+ * @brief 大疆电机位置环初始化
+ * @param[in,out] motor 大疆电机句柄(不能为临时变量)
+ * @param[in] position_controller 位置环控制器(不能为临时变量)
+ * @return 电机句柄
+ */
+void DJI_Motor_Position_Loop_Init(Dji_Motor_t *motor, SISO_Controller_t *position_controller)
+{
+	assert_param(position_controller != NULL);
+	assert_param(position_controller->Callback_Fun != NULL);
+	Motor_Position_Loop_Config(&motor->motor, (Motor_Send_Data_t)Motor_Position_Loop_Controller, position_controller);
+}
+
+/**
+ * @brief 大疆电机速度环初始化
+ * @param[in,out] motor 大疆电机句柄(不能为临时变量)
+ * @param[in] Speed_Controller 速度环控制器(不能为临时变量)
+ * @return 电机句柄
+ */
+void DJI_Motor_Speed_Loop_Init(Dji_Motor_t *motor, SISO_Controller_t *speed_controller)
+{
+	assert_param(speed_controller != NULL);
+	assert_param(speed_controller->Callback_Fun != NULL);
+	Motor_Speed_Loop_Config(&motor->motor, (Motor_Send_Data_t)Motor_Speed_Loop_Controller, speed_controller);
+}
+
+/**
+ * @brief 向大疆电机发送数据
+ * @param[in,out] motor 大疆电机句柄
+ * @param[in] data 电流值
+ * @return 函数执行状态
+ * @retval SEML_OK 发送完成
+ * @retval SEML_ERROR 发送失败
+ */
+SEML_StatusTypeDef DJI_Motor_Send(Dji_Motor_t *motor, float data)
+{
+	assert_param(motor != NULL);
+	int16_t intdata = data;
+	motor->tx_config.buffer->buffer[motor->tx_config.num] = intdata >> 8;
+	motor->tx_config.buffer->buffer[motor->tx_config.num + 1] = intdata & 0xff;
+	if (SEML_GetTick() - motor->tx_config.buffer->tx_tick >= 1)
+	{
+		motor->tx_config.buffer->tx_tick = SEML_GetTick();
+		return SEML_CAN_Send(motor->tx_config.can_handle, motor->tx_config.id, motor->tx_config.buffer->buffer, 8, CAN_RTR_DATA);
+	}
+	return SEML_OK;
+}
