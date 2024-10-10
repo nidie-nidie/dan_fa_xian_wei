@@ -17,9 +17,9 @@ __weak void Shoot_Init(void)
 	static SISO_Controller_t fric_L_s_controller, fric_R_s_controller, dial_s_controller;
 	float temp;
 	// 绑定电机
-	shoot.fric_L.motor = DJI_Motor_Init(&fric_L_motor, DJI_Motor_C620, 3, &can2);
-	shoot.fric_R.motor = DJI_Motor_Init(&fric_R_motor, DJI_Motor_C620, 1, &can2);
-	shoot.dial.motor = DJI_Motor_Init(&dial_motor, DJI_Motor_C610, 2, &can2);
+	shoot.fric_L.motor = DJI_Motor_Init(&fric_L_motor, DJI_Motor_C620, FRIC_L_ID, &FRIC_L_CAN);
+	shoot.fric_R.motor = DJI_Motor_Init(&fric_R_motor, DJI_Motor_C620, FRIC_R_ID, &FRIC_R_CAN);
+	shoot.dial.motor = DJI_Motor_Init(&dial_motor, DJI_Motor_C610, DIAL_ID, &DIAL_CAN);
 	// 绑定电机速度闭环
 	fric_L_s_controller.Callback_Fun = Basic_PID_Controller;
 	fric_L_s_controller.config = &shoot.fric_L.speed_PID;
@@ -31,19 +31,19 @@ __weak void Shoot_Init(void)
 	dial_s_controller.config = &shoot.dial.speed_PID;
 	DJI_Motor_Speed_Loop_Init(&dial_motor, &dial_s_controller);
 	// 发送电机话题
-	// Robo_Push_Massage_Cmd("Shoot_frict_L_motor", shoot.fric_L.motor);
-	// Robo_Push_Massage_Cmd("Shoot_frict_R_motor", shoot.fric_R.motor);
-	// Robo_Push_Massage_Cmd("Shoot_dial_motor", shoot.dial.motor);
-	temp = 50000;
-	Robo_Push_Massage_Cmd("Set_Fric_Speed", temp);
+	// Robo_Push_Message_Cmd("Shoot_frict_L_motor", shoot.fric_L.motor);
+	// Robo_Push_Message_Cmd("Shoot_frict_R_motor", shoot.fric_R.motor);
+	// Robo_Push_Message_Cmd("Shoot_dial_motor", shoot.dial.motor);
+	// temp = 50000;
+	// Robo_Push_Message_Cmd("Set_Fric_Speed", temp);
 	// 初始化pid
 	temp = Get_DJI_Motor_Control_Max(&fric_L_motor);
-	PID_Init(&shoot.fric_L.speed_PID, 30, 600, 0, temp, -temp, 0.001f);
+	PID_Init(&shoot.fric_L.speed_PID, FRIC_KP, FRIC_KI, FRIC_KD, temp, -temp, 0.001f);
 	temp = Get_DJI_Motor_Control_Max(&fric_R_motor);
-	PID_Init(&shoot.fric_R.speed_PID, 30, 600, 0, temp, -temp, 0.001f);
+	PID_Init(&shoot.fric_R.speed_PID, FRIC_KP, FRIC_KI, FRIC_KD, temp, -temp, 0.001f);
 	temp = Get_DJI_Motor_Control_Max(&dial_motor);
-	PID_Init(&shoot.dial.speed_PID, 5, 0, 0, temp, -temp, 0.001f);
-	PID_Init(&shoot.dial.position_PID, 1, 0, 0, 360, -360, 0.001f);
+	PID_Init(&shoot.dial.speed_PID, DIAL_Speed_KP, DIAL_Speed_KI, DIAL_Speed_KD, temp, -temp, 0.001f);
+	PID_Init(&shoot.dial.position_PID, DIAL_Position_KP, DIAL_Position_KI, DIAL_Position_KD, DIAL_Position_MAXOUT, -DIAL_Position_MAXOUT, 0.001f);
 
 	// 初始化变量
 	shoot.dial.expect_angle = Get_DJI_Motor_Position_Data(&dial_motor);
@@ -59,9 +59,9 @@ __weak void Shoot_Task(void *conifg)
 	float temp,fric_expect_speed;
 	uint32_t temp_int;
 	// 获取话题
-	Robo_Get_Massage_Cmd("Set_Fric_Speed", fric_expect_speed);
-	// Robo_Get_Massage_Cmd("Set_Dial_Speed", shoot.dial.expect_speed);
-	Robo_Get_Massage_Cmd("Shoot_Mode", temp_int);
+	Robo_Get_Message_Cmd("Set_Fric_Speed", fric_expect_speed);
+	// Robo_Get_Message_Cmd("Set_Dial_Speed", shoot.dial.expect_speed);
+	Robo_Get_Message_Cmd("Shoot_Mode", temp_int);
 	shoot.status = temp_int;
 	switch (shoot.status)
 	{
@@ -75,15 +75,15 @@ __weak void Shoot_Task(void *conifg)
 		temp = Zero_Crossing_Process(2 * PI, shoot.dial.expect_angle, Get_Motor_Inc_Position_Data(shoot.dial.motor));
 		shoot.dial.expect_speed = Basic_PID_Controller(&shoot.dial.position_PID, temp, Get_Motor_Inc_Position_Data(shoot.dial.motor));
 	case Shoot_Fire:
-		Shoot_Open_Fire(1);
-		Shoot_Open_Firc(700);
+		Shoot_Open_Fire(Fire_Rate);
+		Shoot_Open_Firc(Bullet_Speed);
 		break;
 	case Shoot_Ready:
 		Shoot_Close_Fire();
-		Shoot_Open_Firc(700);
+		Shoot_Open_Firc(Bullet_Speed);
 		break;
 	}
-	Robo_Get_Massage_Cmd("Recover", temp);
+	Robo_Get_Message_Cmd("Recover", temp);
 	if(temp)
 		Shoot_Recover();
 }

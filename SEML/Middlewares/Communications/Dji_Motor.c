@@ -46,10 +46,10 @@ static void DJI_Motor_Timeout_Callback(Dji_Motor_t *config)
  * @param[in] id id号
  * @param[in] data 接收到的数据
  */
-void DJI_Motor_Callback(Dji_Motor_t *motor, Massage_Pack_t const *const massage_pack)
+void DJI_Motor_Callback(Dji_Motor_t *motor, message_Pack_t const *const message_pack)
 {
 	uint8_t *data, longth;
-	longth = Get_Massage_Pack_Data(massage_pack, (void**)&data);
+	longth = Get_message_Pack_Data(message_pack, (void**)&data);
 	if (longth != 8)
 		return;
 	Position_Update(&motor->motor,((int16_t)(data[0] << 8) | data[1]) * 2 * PI / 8192.0f);
@@ -140,17 +140,17 @@ Motor_t *DJI_Motor_Init(Dji_Motor_t *motor, DJI_motor_type motor_type, uint16_t 
 	case DJI_Motor_C620:
 		assert_param(IS_DJI_C620_C610_GM6020_ID(ID));
 		motor->motor.gear_ratio = dji_motor_gear_ratio[DJI_Motor_C620];
-		SEML_CAN_RxMassage_Register(can_handle, 0x200 + ID, (massage_callback_fun_t)DJI_Motor_Callback, motor);
+		SEML_CAN_Rxmessage_Register(can_handle, 0x200 + ID, (message_callback_fun_t)DJI_Motor_Callback, motor);
 		break;
 	case DJI_Motor_GM6020:
 		assert_param(IS_DJI_C620_C610_GM6020_ID(ID));
 		motor->motor.gear_ratio = dji_motor_gear_ratio[DJI_Motor_GM6020];
-		SEML_CAN_RxMassage_Register(can_handle, 0x204 + ID, (massage_callback_fun_t)DJI_Motor_Callback, motor);
+		SEML_CAN_Rxmessage_Register(can_handle, 0x204 + ID, (message_callback_fun_t)DJI_Motor_Callback, motor);
 		break;
 	case DJI_Motor_820R:
 		assert_param(IS_DJI_820R_ID(ID));
 		motor->motor.gear_ratio = dji_motor_gear_ratio[DJI_Motor_820R];
-		SEML_CAN_RxMassage_Register(can_handle, 0x200 + ID, (massage_callback_fun_t)DJI_Motor_Callback, motor);
+		SEML_CAN_Rxmessage_Register(can_handle, 0x200 + ID, (message_callback_fun_t)DJI_Motor_Callback, motor);
 		break;
 	}
 	// 配置can句柄

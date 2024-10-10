@@ -73,11 +73,11 @@
 
 typedef enum
 {
-	stack_no_error = 0,	 /**< 队列无错误				*/
-	stack_full_error,		 /**< 队列满					*/
-	stack_empty_error,	 /**< 队列空					*/
-	stack_reapply_error, /**< 队列内存再申请出错		*/
-	stack_config_error,	 /**< 队列配置出错			*/
+	stack_no_error = 0,	 /**< 堆栈无错误*/
+	stack_full_error,	 /**< 堆栈满*/
+	stack_empty_error,	 /**< 堆栈空*/
+	stack_reapply_error, /**< 堆栈内存再申请出错*/
+	stack_config_error,	 /**< 堆栈配置出错*/
 } stack_error_code_t;
 
 /**

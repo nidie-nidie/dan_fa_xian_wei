@@ -298,7 +298,7 @@ SEML_StatusTypeDef GetQueueRear(s_queue *queue, void *data)
  * @param[in] queue 队列结构体指针
  * @return 队列长度
 */
-uint16_t GetQueueLong(const s_queue *queue)
+uint16_t GetQueueLen(const s_queue *queue)
 {
 	int32_t temp = queue->rear - queue->front;
 	if(temp<0)
@@ -322,7 +322,7 @@ SEML_StatusTypeDef VisitQueueElem(s_queue *queue, uint16_t index, void *data, qu
 	assert_param(queue != NULL);
 	assert_param(data != NULL);
 	__SEML_LOCK(queue);
-	if(GetQueueLong(queue) <= index)
+	if(GetQueueLen(queue) <= index)
 	{
 		queue->error_code = queue_visit_error;
 		__SEML_UNLOCK(queue);

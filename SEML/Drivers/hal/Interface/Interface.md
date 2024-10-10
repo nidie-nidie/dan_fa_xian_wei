@@ -182,10 +182,10 @@ can接口是基于消息列表的一个封装形式，将各个id接收后回调
 typedef struct 
 {
 	CAN_IF_t *hcan;
-	Massage_List_t RxMassage_list;
-	CAN_TxHeaderTypeDef TxMassage_Buffer[CAN_BUFFER_SIZE];
-	uint16_t TxMassage_front;
-	uint16_t TxMassage_rear;
+	message_List_t Rxmessage_list;
+	CAN_TxHeaderTypeDef Txmessage_Buffer[CAN_BUFFER_SIZE];
+	uint16_t Txmessage_front;
+	uint16_t Txmessage_rear;
 	void *next;
 } Can_Handle_t;
 /**
@@ -196,7 +196,7 @@ typedef struct
  * @param id_buffer id缓存数组指针
  * @param size 缓存数组大小
  */
-void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, Massage_Pack_t *id_buffer, uint16_t size);
+void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, message_Pack_t *id_buffer, uint16_t size);
 
 /**
  * @brief can接收回调函数
@@ -208,7 +208,7 @@ void SEML_CAN_RxCallback(CAN_IF_t *hcan);
 与其他驱动不同的是，由于can的注册回调必须在初始化前进行注册，所以使用注册回调必须先注册回调后初始化can：
 
 ```c
-Massage_Pack_t can1_rx_buffer[10];
+message_Pack_t can1_rx_buffer[10];
 Can_Handle_t can1;
 // 初始化SEML库的can接口
 SEML_CAN_Init(&can1,&hcan1,can1_rx_buffer,10);

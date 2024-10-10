@@ -250,23 +250,12 @@ void autoSolveTrajectory(uint32_t inAutoAiming)
 	//Conditionally start auto aiming
 	if(inAutoAiming==1 && auto_aiming_control.receive.tracking==1)
 	{
-		//absolute_pitch = -pitchTrajectoryCompensation(sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)) - st.s_bias, aim_z_data + st.z_bias, st.current_v);
-        absolute_pitch = math_atan((aim_z_data - st.z_bias)/sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)));
+				absolute_pitch = -pitchTrajectoryCompensation(sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)) - st.s_bias, aim_z_data + st.z_bias, st.current_v);
+        //absolute_pitch = math_atan((aim_z_data - st.z_bias)/sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)));
         absolute_yaw = math_atan2(-st.yw,-st.xw);
-        expect_delta_pitch = absolute_pitch - AHRS.euler_angle.pitch;
-        expect_delta_yaw = absolute_yaw - AHRS.euler_angle.yaw;
 
-        Robo_Get_Massage_Cmd("Set_Gimbal_Yaw_Angle", temp);
-        temp += expect_delta_yaw;
-        if (temp >= PI)
-            temp -= 2 * PI;
-        else if (temp < -PI)
-            temp += 2 * PI;
-        Robo_Push_Massage_Cmd("Set_Gimbal_Yaw_Angle", temp);
-
-        Robo_Get_Massage_Cmd("Set_Gimbal_Pitch_Angle", temp);
-        temp += expect_delta_pitch;    //solve_ramp_exp(expect_delta_pitch/0.5f);
-        Robo_Push_Massage_Cmd("Set_Gimbal_Pitch_Angle", temp);
+        Robo_Push_Message_Cmd("Set_Gimbal_Yaw_Angle", absolute_yaw);
+        Robo_Push_Message_Cmd("Set_Gimbal_Pitch_Angle", absolute_pitch);
 	}
     else
     {
@@ -323,11 +312,9 @@ void AA_Task(void *config)
 		st.z_bias = Z_BIAS;
 		st.armor_id = 3;
 		st.armor_num = 4;
-		//st.armor_id = auto_aiming_control.receive.id;
-		//st.armor_num = auto_aiming_control.receive.armors_num;
 		
 		//Solve Trajectory
-    	Robo_Get_Massage_Cmd("Set_AA_on", AA_on);
+    Robo_Get_Message_Cmd("Set_AA_on", AA_on);
 		autoSolveTrajectory(AA_on);
 		
 			
@@ -335,10 +322,6 @@ void AA_Task(void *config)
 		auto_aiming_control.send.header = HEADER;
 		auto_aiming_control.send.detect_color = DETECT_COLOR;
 		auto_aiming_control.send.reset_tracker = 0;
-
-        // auto_aiming_control.send.yaw = 0;
-		// auto_aiming_control.send.pitch = 0;
-		// auto_aiming_control.send.roll = 0;
 
 		auto_aiming_control.send.yaw = AHRS.euler_angle.yaw;
 		auto_aiming_control.send.pitch = AHRS.euler_angle.pitch;

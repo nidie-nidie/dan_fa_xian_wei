@@ -170,7 +170,7 @@ void SuperCap_Init(SuperCap_t *handle, Can_Handle_t *can_handle);
  * @param[out] handle 超级电容回调函数
  * @param[in] pack 接收数据包
 */
-void SuperCap_Rx_Callback(SuperCap_t *handle, Massage_Pack_t const *const pack);
+void SuperCap_Rx_Callback(SuperCap_t *handle, message_Pack_t const *const pack);
 
 /**
  * @brief 向超级电容发送配置

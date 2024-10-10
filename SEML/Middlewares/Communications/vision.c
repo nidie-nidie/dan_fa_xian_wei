@@ -191,12 +191,12 @@ __weak void Vision_Control(void)
 		vision.Pitch_angle = AHRS.euler_angle.pitch;
 	}
 	//斜坡函数处理
-	Robo_Get_Massage_Cmd("Set_Gimbal_Yaw_Angle", vision.Solved_Yaw);
+	Robo_Get_Message_Cmd("Set_Gimbal_Yaw_Angle", vision.Solved_Yaw);
 	vision.Solved_Yaw = Ramp_float(vision.Yaw_angle, vision.Solved_Yaw, Vision_Step);
-	Robo_Push_Massage_Cmd("Set_Gimbal_Yaw_Angle", vision.Solved_Yaw);
+	Robo_Push_Message_Cmd("Set_Gimbal_Yaw_Angle", vision.Solved_Yaw);
 
 	//斜坡函数处理
-	Robo_Get_Massage_Cmd("Set_Gimbal_Pitch_Angle", vision.Solved_Pitch);
+	Robo_Get_Message_Cmd("Set_Gimbal_Pitch_Angle", vision.Solved_Pitch);
 	vision.Solved_Pitch = Ramp_float(vision.Pitch_angle, vision.Solved_Pitch, Vision_Step);
 	/* ********到这里期望值处理完成******** */
 	// pitch期望控制角度限幅
@@ -204,7 +204,7 @@ __weak void Vision_Control(void)
 		vision.Solved_Pitch = 20 / 360.0f * 2 * PI;
 	else if (vision.Solved_Pitch <= -30 / 360.0f * 2 * PI)
 		vision.Solved_Pitch = -30 / 360.0f * 2 * PI;
-	Robo_Push_Massage_Cmd("Set_Gimbal_Pitch_Angle", vision.Solved_Pitch);
+	Robo_Push_Message_Cmd("Set_Gimbal_Pitch_Angle", vision.Solved_Pitch);
 }
 
 

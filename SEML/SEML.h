@@ -32,7 +32,7 @@
 #include "can_if.h"	 /**< CAN抽象层接口 */
 // 系统组件
 #include "memory.h"		 /**< 内存管理模块 */
-#include "massage.h"	 /**< 消息模块 */
+#include "message.h"	 /**< 消息模块 */
 #include "debug_log.h" /**< 日志模块 */
 #include "timer.h"		 /**< 软件定时器模块 */
 #include "button.h"		 /**< 按键模块 */

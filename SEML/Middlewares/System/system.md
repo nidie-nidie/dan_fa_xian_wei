@@ -20,7 +20,7 @@
 
 ​	需要被共享的消息，将会被**发布者**（publisher）发送到消息中心；要获取消息，则由**订阅者**（subscriber）从消息中心根据订阅的话题获取。在这之前，发布者要在消息中心完成**注册**，将自己要发布的消息类型和话题名称提交到消息中心；订阅者同样可以消息中心完成**订阅**，将自己要接收的消息类型和话题名称提交到订阅中心。消息中心会根据**话题名称**，把订阅者绑定到发布相同名称的发布者上。
 
-​	消息列表只对最新数据进行缓冲，若需要**无信息损失**(无数据损失、无顺序损失)地进行读取需要向对应话题注册一个队列使其形成消息队列(Massage Queue)。
+​	消息列表只对最新数据进行缓冲，若需要**无信息损失**(无数据损失、无顺序损失)地进行读取需要向对应话题注册一个队列使其形成消息队列(message Queue)。
 
 ### 事件驱动
 
@@ -42,15 +42,15 @@
 
 ​	消息列表支持注册常驻消息和临时消息。
 
-- ​	常驻消息为经常使用的消息或者事件，需要调用`Massage_List_Register`进行注册，它不会被消息中心回收。
+- ​	常驻消息为经常使用的消息或者事件，需要调用`message_List_Register`进行注册，它不会被消息中心回收。
 
 - ​	临时消息为临时产生的消息，不需要注册，在一段时间未被使用后会被消息中心回收。
 
-​	消息列表发送使用`Massage_List_Update_Cmd`和`Massage_List_Update_Data`分别发送控制码和数据，同时也支持使用`Massage_List_Update`同时发送控制码和数据。
+​	消息列表发送使用`message_List_Update_Cmd`和`message_List_Update_Data`分别发送控制码和数据，同时也支持使用`message_List_Update`同时发送控制码和数据。
 
-​	事件可以在回调函数中采用`Get_Massage_Pack_Cmd`,`Get_Massage_Pack_Data`来获取控制码和数据。
+​	事件可以在回调函数中采用`Get_message_Pack_Cmd`,`Get_message_Pack_Data`来获取控制码和数据。
 
-​	消息可以采用`Get_Massage_ID_Cmd`,`Get_Massage_ID_Data`根据消息id来获取控制码和数据。
+​	消息可以采用`Get_message_ID_Cmd`,`Get_message_ID_Data`根据消息id来获取控制码和数据。
 
 ### 如何使用
 
@@ -59,15 +59,15 @@
 ```c
 /**
  * @brief 初始化消息队列
- * @param[out] massage_ID_list 消息列表句柄
+ * @param[out] message_ID_list 消息列表句柄
  * @param[in] id_buffer id缓存数组
  * @param[in] size 缓存大小
  * @param[in] timeout 超时时间
  */
-void Massage_List_Init(Massage_List_t *massage_list, Massage_Pack_t *pack_buffer, uint16_t size, uint32_t timeout);
+void message_List_Init(message_List_t *message_list, message_Pack_t *pack_buffer, uint16_t size, uint32_t timeout);
 /**
  * @brief 在消息列表中进行注册
- * @param[in,out] massage_list 消息列表句柄
+ * @param[in,out] message_list 消息列表句柄
  * @param[in] ID 消息包ID
  * @param[in] fun 消息回调函数指针
  * @param[in] config 消息回调函数句柄
@@ -76,90 +76,90 @@ void Massage_List_Init(Massage_List_t *massage_list, Massage_Pack_t *pack_buffer
  * @retval SEML_ERROR 重复注册
  * @retval SEML_BUSY 有其他进程正在编辑该句柄
  */
-SEML_StatusTypeDef Massage_List_Register(Massage_List_t *massage_list, uint16_t ID, void (*fun)(void *config, Massage_Pack_t const *const massage_pack), void *config);
+SEML_StatusTypeDef message_List_Register(message_List_t *message_list, uint16_t ID, void (*fun)(void *config, message_Pack_t const *const message_pack), void *config);
 /**
  * @brief 更新消息包控制码
- * @param[in,out] massage_list 消息列表句柄
+ * @param[in,out] message_list 消息列表句柄
  * @param[in] ID 消息包ID
  * @param[in] cmd 控制码
  */
-#define Massage_List_Update_Cmd(massage_list,id,cmd) Massage_List_Update(massage_list,id,cmd,NULL,0)
+#define message_List_Update_Cmd(message_list,id,cmd) message_List_Update(message_list,id,cmd,NULL,0)
 /**
  * @brief 更新消息包数据
- * @param[in,out] massage_list 消息列表句柄
+ * @param[in,out] message_list 消息列表句柄
  * @param[in] ID 消息包ID
  * @param[in] data 数据指针
  * @param[in] data_longth 数据长度
  */
-#define Massage_List_Update_Data(massage_list,id,data,longth) Massage_List_Update(massage_list,id,0x00,data,longth)
+#define message_List_Update_Data(message_list,id,data,longth) message_List_Update(message_list,id,0x00,data,longth)
 /**
  * @brief 获取消息包控制码
- * @param[in] massage_pack 消息包句柄
+ * @param[in] message_pack 消息包句柄
  * @return 该消息包控制码
  */
-uint16_t Get_Massage_Pack_Cmd(Massage_Pack_t const *const massage_pack);
+uint16_t Get_message_Pack_Cmd(message_Pack_t const *const message_pack);
 /**
  * @brief 获取消息包数据包
- * @param[in] massage_pack 消息包句柄
+ * @param[in] message_pack 消息包句柄
  * @param[out] data 数据指针地址
  * @return 该数据包大小
  */
-uint16_t Get_Massage_Pack_Data(Massage_Pack_t const *const massage_pack, void **data);
+uint16_t Get_message_Pack_Data(message_Pack_t const *const message_pack, void **data);
 /**
  * @brief 获取特定id的消息包更新时间戳
- * @param[in] massage_ID_list 消息列表句柄
+ * @param[in] message_ID_list 消息列表句柄
  * @param[in] id 消息包id
  * @return 该消息包更新时间戳
  */
-uint32_t Get_Massage_ID_Timestamp(Massage_List_t *massage_list, uint16_t id);
+uint32_t Get_message_ID_Timestamp(message_List_t *message_list, uint16_t id);
 /**
  * @brief 获取特定id的消息包控制码
- * @param[in] massage_ID_list 消息列表句柄
+ * @param[in] message_ID_list 消息列表句柄
  * @param[in] id 消息包id
  * @return 该消息包控制码
  */
-uint16_t Get_Massage_ID_Cmd(Massage_List_t *massage_list, uint16_t id);
+uint16_t Get_message_ID_Cmd(message_List_t *message_list, uint16_t id);
 /**
  * @brief 获取特定id的消息包数据包
- * @param[in] massage_ID_list 消息列表句柄
+ * @param[in] message_ID_list 消息列表句柄
  * @param[in] id 消息包id
  * @param[out] data 数据指针地址
  * @return 该数据包大小
  */
-uint16_t Get_Massage_ID_Data(Massage_List_t *massage_list, uint16_t id, void **data);
+uint16_t Get_message_ID_Data(message_List_t *message_list, uint16_t id, void **data);
 
 /**
  * @brief 获取消息包数据包
- * @param[in] massage_pack 消息包句柄
+ * @param[in] message_pack 消息包句柄
  * @param[out] data 数据指针地址
  * @return 该数据包大小
  */
-uint16_t Get_Massage_Pack_Data(Massage_Pack_t const *const massage_pack, void **data);
+uint16_t Get_message_Pack_Data(message_Pack_t const *const message_pack, void **data);
 
 /**
  * @brief 获取特定id的消息包更新时间戳
- * @param[in] massage_ID_list 消息列表句柄
+ * @param[in] message_ID_list 消息列表句柄
  * @param[in] id 消息包id
  * @return 该消息包更新时间戳
  */
-uint32_t Get_Massage_ID_Timestamp(Massage_List_t *massage_list, uint16_t id);
+uint32_t Get_message_ID_Timestamp(message_List_t *message_list, uint16_t id);
 
 /**
  * @brief 获取特定id的消息包控制码
- * @param[in] massage_ID_list 消息列表句柄
+ * @param[in] message_ID_list 消息列表句柄
  * @param[in] id 消息包id
  * @return 该消息包控制码
  */
-Cmd_t Get_Massage_ID_Cmd(Massage_List_t *massage_list, uint16_t id);
+Cmd_t Get_message_ID_Cmd(message_List_t *message_list, uint16_t id);
 
 /**
  * @brief 获取特定id的消息包数据包
- * @param[in] massage_ID_list 消息列表句柄
+ * @param[in] message_ID_list 消息列表句柄
  * @param[in] id 消息包id
  * @param[out] data 数据指针地址
  * @return 该数据包大小
  */
-uint16_t Get_Massage_ID_Data(Massage_List_t *massage_list, uint16_t id, void **data);
+uint16_t Get_message_ID_Data(message_List_t *message_list, uint16_t id, void **data);
 ```
 
 消息列表采用静态初始化的方式，需要传入消息列表句柄和定义后的消息缓存进行初始化。
@@ -174,41 +174,41 @@ demo如下：
 // 该demo演示了接收到imu板发送过来的id为0x022的数据进行解算后发送到id为0xff22,交给后续处理
 // 通常can和线程通讯使用的并不是同一个消息列表，但是此处为了演示方便就使用同一个消息列表
 // 为了避免爆栈，声明大数据请放在全局变量
-Massage_Pack_t massage_buffer[15];
-Massage_List_t massage_list;
+message_Pack_t message_buffer[15];
+message_List_t message_list;
 int main()
 {
     acc_raw_data_t *buffer；
-    Massage_Pack_t *pack;
+    message_Pack_t *pack;
     ...
     // 消息列表初始化 定义1000ms后超时
-    Massage_List_Init(&massage_list, massage_buffer, 15, 1000);
+    message_List_Init(&message_list, message_buffer, 15, 1000);
     // 注册id，注册事件回调
-    Massage_List_Register(&massage_list, 0x022, acc_callback, NULL);
+    message_List_Register(&message_list, 0x022, acc_callback, NULL);
     // 注册id，注册为消息
-    Massage_List_Register(&massage_list, 0x0ff22, NULL, NULL);
+    message_List_Register(&message_list, 0x0ff22, NULL, NULL);
     // 注册canj接收回调函数
     HAL_CAN_RegisterCallback(&hcan1, HAL_CAN_RX_FIFO0_MSG_PENDING_CB_ID, SEML_CAN_RxCallback);
     while(1)
     {
         // 获取id为0xff22的数据
-        Get_Massage_ID_Data(&massage_list,0xff22,&buffer);
+        Get_message_ID_Data(&message_list,0xff22,&buffer);
         ...
     }
 }
-void acc_callback(void *config, Massage_Pack_t const *const massage_pack)
+void acc_callback(void *config, message_Pack_t const *const message_pack)
 {
 	static uint16_t longth;
 	uint8_t *buffer;
     acc_raw_data_t rx_accel;
     // 获取消息id为0x022的数据
-	longth = Get_Massage_Pack_Data(massage_pack,&buffer);
+	longth = Get_message_Pack_Data(message_pack,&buffer);
     // 对其进行解算
 	rx_accel.x = (int16_t)((buffer[0] << 8) | buffer[1]) / 100.0f;
 	rx_accel.y = (int16_t)((buffer[2] << 8) | buffer[3]) / 100.0f;
 	rx_accel.z = (int16_t)((buffer[4] << 8) | buffer[5]) / 100.0f;
 	// 更新消息id为0xff22消息包，发送解算后数据
-    Massage_List_Update_Data(&massage_list, 0xff22, rx_accel, sizeof(rx_accel));
+    message_List_Update_Data(&message_list, 0xff22, rx_accel, sizeof(rx_accel));
 }
 // can接收回调
 void SEML_CAN_RxCallback(void *hcan)
@@ -217,7 +217,7 @@ void SEML_CAN_RxCallback(void *hcan)
     // 从can接收邮箱中读取数据
 	HAL_CAN_GetRxMessage(hcan,CAN_RX_FIFO0,&RxMessage,data);
     // 用can的id更新消息消息包
-	Massage_List_Update(&massage_list,RxMessage.StdId,RxMessage.RTR,data,RxMessage.DLC);
+	message_List_Update(&message_list,RxMessage.StdId,RxMessage.RTR,data,RxMessage.DLC);
 }
 ```
 

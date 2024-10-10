@@ -6,6 +6,7 @@
 #include "Motor.h"
 #include "Robo_USB.h"
 #include "RC_Ctrl_Key.h"
+#include "EzTuner.h"
 typedef enum
 {
   Scource_None = 0,

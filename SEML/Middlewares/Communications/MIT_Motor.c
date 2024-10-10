@@ -14,14 +14,14 @@
 // /**
 //  * @brief MIT电机的接收回调函数
 //  * @param[out] dm_motor MIT电机句柄
-//  * @param[in] massage_pack 接收数据包
+//  * @param[in] message_pack 接收数据包
 //  */
-// void MIT_Motor_Callback(MIT_Motor_t *mit_motor, Massage_Pack_t const *const massage_pack)
+// void MIT_Motor_Callback(MIT_Motor_t *mit_motor, message_Pack_t const *const message_pack)
 // {
 // 	uint8_t *data, longth;
 // 	static uint8_t id;
 // 	uint16_t p_int, v_int, t_int;
-// 	longth = Get_Massage_Pack_Data(massage_pack, (void**)&data);
+// 	longth = Get_message_Pack_Data(message_pack, (void**)&data);
 // 	// 检查长度是否正确
 // 	if (longth != 8)
 // 		return;
@@ -54,7 +54,7 @@
 // {
 // 	assert_param(mit_motor != NULL);
 // 	// 订阅报文消息
-// 	SEML_CAN_RxMassage_Register(can_handle, master_id, (massage_callback_fun_t)MIT_Motor_Callback, mit_motor);
+// 	SEML_CAN_Rxmessage_Register(can_handle, master_id, (message_callback_fun_t)MIT_Motor_Callback, mit_motor);
 // 	// 配置can句柄
 // 	mit_motor->tx_config.can_handle = can_handle;
 // 	mit_motor->tx_config.timestamp = 0;

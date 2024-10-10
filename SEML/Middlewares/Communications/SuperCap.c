@@ -17,7 +17,7 @@ void SuperCap_Init(SuperCap_t *handle, Can_Handle_t *can_handle)
 	handle->status.value = 0x00;
 	// 内存初始化
 	handle->can_handle = can_handle;
-	SEML_CAN_RxMassage_Register(can_handle, SUPERCAP_RX_ID, (massage_callback_fun_t)SuperCap_Rx_Callback, handle);
+	SEML_CAN_Rxmessage_Register(can_handle, SUPERCAP_RX_ID, (message_callback_fun_t)SuperCap_Rx_Callback, handle);
 	SuperCap_Sand_Config(handle);
 }
 
@@ -27,11 +27,11 @@ void SuperCap_Init(SuperCap_t *handle, Can_Handle_t *can_handle)
  * @param[out] handle 超级电容回调函数
  * @param[in] pack 接收数据包
 */
-void SuperCap_Rx_Callback(SuperCap_t *handle, Massage_Pack_t const *const pack)
+void SuperCap_Rx_Callback(SuperCap_t *handle, message_Pack_t const *const pack)
 {
 	uint8_t *buffer;
 	uint16_t longth;
-	longth = Get_Massage_Pack_Data(pack, (void**)&buffer);
+	longth = Get_message_Pack_Data(pack, (void**)&buffer);
 	if(longth != 8)
 		return;
 	handle->feedbuck_value.Vcap = ((uint16_t)buffer[0] << 8 | (uint16_t)buffer[1]) * 0.01f;

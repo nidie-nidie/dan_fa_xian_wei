@@ -69,13 +69,13 @@ void DM_Motor_Save_Position_Zero(DM_Motor_t *dm_motor)
 /**
  * @brief 达妙电机的接收回调函数
  * @param[out] dm_motor 达妙电机句柄
- * @param[in] massage_pack 接收数据包
+ * @param[in] message_pack 接收数据包
  */
-void DM_Motor_Callback(DM_Motor_t *dm_motor, Massage_Pack_t const *const massage_pack)
+void DM_Motor_Callback(DM_Motor_t *dm_motor, message_Pack_t const *const message_pack)
 {
 	uint8_t *data, longth,id;
 	uint16_t p_int, v_int, t_int;
-	longth = Get_Massage_Pack_Data(massage_pack, (void**)&data);
+	longth = Get_message_Pack_Data(message_pack, (void**)&data);
 	// 检查长度是否正确
 	if (longth != 8)
 		return;
@@ -243,7 +243,7 @@ static void DM_Send_Position(DM_Motor_t *dm_motor, float data)
 Motor_t *DM_Motor_Init(DM_Motor_t *dm_motor, DM_Motor_Ctrl_Mode_t ctrl_mode, uint16_t master_id, uint16_t motor_id, Can_Handle_t *can_handle, float max_speed)
 {
 	assert_param(dm_motor != NULL);
-	SEML_CAN_RxMassage_Register(can_handle, master_id, (massage_callback_fun_t)DM_Motor_Callback, dm_motor);
+	SEML_CAN_Rxmessage_Register(can_handle, master_id, (message_callback_fun_t)DM_Motor_Callback, dm_motor);
 	// 订阅报文消息
 	// 配置can句柄
 	dm_motor->tx_config.can_handle = can_handle;

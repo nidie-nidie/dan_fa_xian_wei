@@ -3,7 +3,7 @@
 #include "Mahony.h"
 #include "BMI088driver.h"
 #include "button.h"
-Massage_List_t robo_massage;
+message_List_t robo_message;
 Can_Handle_t can1,can2;
 AHRS_t AHRS;
 Control_Flag_t robo_control_flag;
@@ -11,9 +11,9 @@ Control_Flag_t robo_control_flag;
 
 typedef struct 
 {
-	Massage_Pack_t can1_rx_buffer[10];
-	Massage_Pack_t can2_rx_buffer[10];
-	Massage_Pack_t robo_massage_buffer[ROBO_TOPIC_NUM];
+	message_Pack_t can1_rx_buffer[10];
+	message_Pack_t can2_rx_buffer[10];
+	message_Pack_t robo_message_buffer[ROBO_TOPIC_NUM];
 	Soft_Timer_t button_timer, timer_AHRS;
 }Robo_Middleware_t;
 
@@ -23,11 +23,11 @@ void Robo_Middleware_Init(void)
 {
 	extern BMI088_Data_t BMI088;
 	// 消息总线初始化
-  Massage_List_Init(&robo_massage,robo_middleware.robo_massage_buffer,40,1000);
+  message_List_Init(&robo_message,robo_middleware.robo_message_buffer,40,1000);
   // for(int i = 1;i < 15;i++)
-  //   Massage_List_Register(&robo_massage,i,NULL,NULL);
+  //   message_List_Register(&robo_message,i,NULL,NULL);
 	float temp = 180;
-	Robo_Push_Massage_Cmd("Set_Yaw_Angle",temp);
+	Robo_Push_Message_Cmd("Set_Yaw_Angle",temp);
 	// can初始化
     SEML_CAN_Init(&can1,&hcan1,robo_middleware.can1_rx_buffer,10);
 	HAL_CAN_RegisterCallback(&hcan1,HAL_CAN_RX_FIFO0_MSG_PENDING_CB_ID,SEML_CAN_RxCallback);

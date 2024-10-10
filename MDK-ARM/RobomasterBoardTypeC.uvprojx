@@ -10,7 +10,7 @@
       <TargetName>RobomasterBoardTypeC</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pCCUsed>5060960::V5.06 update 7 (build 960)::.\ARMCC</pCCUsed>
+      <pCCUsed>5060960::V5.06 update 7 (build 960)::.\ARMCC_v5.06</pCCUsed>
       <uAC6>0</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -134,10 +134,10 @@
             <RunIndependent>0</RunIndependent>
             <UpdateFlashBeforeDebugging>1</UpdateFlashBeforeDebugging>
             <Capability>1</Capability>
-            <DriverSelection>4101</DriverSelection>
+            <DriverSelection>4099</DriverSelection>
           </Flash1>
-          <bUseTDR>1</bUseTDR>
-          <Flash2>BIN\UL2V8M.DLL</Flash2>
+          <bUseTDR>0</bUseTDR>
+          <Flash2>BIN\CMSIS_AGDI.dll</Flash2>
           <Flash3>"" ()</Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
@@ -770,9 +770,9 @@
               <FilePath>..\SEML\Middlewares\System\event_os.c</FilePath>
             </File>
             <File>
-              <FileName>massage.c</FileName>
+              <FileName>message.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\SEML\Middlewares\System\massage.c</FilePath>
+              <FilePath>..\SEML\Middlewares\System\message.c</FilePath>
             </File>
             <File>
               <FileName>timer.c</FileName>
@@ -828,16 +828,6 @@
               <FileName>RC_Ctrl_Key.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\SEML\Middlewares\Communications\RC_Ctrl_Key.c</FilePath>
-            </File>
-            <File>
-              <FileName>DMPower.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\SEML\Middlewares\Communications\DMPower.c</FilePath>
-            </File>
-            <File>
-              <FileName>DMPower.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\SEML\Middlewares\Communications\DMPower.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1035,14 +1025,9 @@
               <FilePath>..\SEML\Middlewares\Communications\HT_Moter.c</FilePath>
             </File>
             <File>
-              <FileName>DMPower.h</FileName>
+              <FileName>EzTuner.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\SEML\Middlewares\Communications\DMPower.h</FilePath>
-            </File>
-            <File>
-              <FileName>DMPower.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\SEML\Middlewares\Communications\DMPower.c</FilePath>
+              <FilePath>..\SEML\App\Robo\EzTuner.h</FilePath>
             </File>
           </Files>
         </Group>

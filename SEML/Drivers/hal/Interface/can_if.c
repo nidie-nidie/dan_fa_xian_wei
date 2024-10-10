@@ -50,13 +50,13 @@ Can_Handle_t *can_handle_root;
  * @param id_buffer id缓存数组指针
  * @param size 缓存数组大小
  */
-void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, Massage_Pack_t *id_buffer, uint16_t size)
+void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, message_Pack_t *id_buffer, uint16_t size)
 {
 	Can_Handle_t *can_handle_temp = can_handle_root;
 	can_handle->hcan = hcan;
-	can_handle->TxMassage_front = 0;
-	can_handle->TxMassage_rear = 0;
-	Massage_List_Init(&can_handle->RxMassage_list,id_buffer,size,CAN_TIMEOUT);
+	can_handle->Txmessage_front = 0;
+	can_handle->Txmessage_rear = 0;
+	message_List_Init(&can_handle->Rxmessage_list,id_buffer,size,CAN_TIMEOUT);
 	if(can_handle_root != NULL)
 	{
 		while(can_handle_temp->next != NULL)
@@ -88,15 +88,15 @@ void SEML_CAN_RxCallback(CAN_IF_t *hcan)
 		uint16_t power_limit, current_power;
 		power_limit = (uint16_t)(data[1] << 8 | data[2]);
 		current_power = (uint16_t)(data[3] << 8 | data[4]);
-		Robo_Push_Massage_Cmd("Power Limit", power_limit);
-		Robo_Push_Massage_Cmd("Current Power", current_power);
+		Robo_Push_Message_Cmd("Power Limit", power_limit);
+		Robo_Push_Message_Cmd("Current Power", current_power);
 	}
 
 	while(can_handle_temp != NULL)
 	{
 		if(can_handle_temp->hcan == hcan)
 		{
-			Massage_List_Update(&can_handle_temp->RxMassage_list,RxMessage.StdId,RxMessage.RTR,data,RxMessage.DLC);
+			message_List_Update(&can_handle_temp->Rxmessage_list,RxMessage.StdId,RxMessage.RTR,data,RxMessage.DLC);
 			return;
 		}
 		can_handle_temp = can_handle_temp->next;
@@ -110,9 +110,9 @@ void SEML_CAN_RxCallback(CAN_IF_t *hcan)
  * @param fun 回调函数
  * @param config 回调函数配置
  */
-void SEML_CAN_RxMassage_Register(Can_Handle_t *can_handle,uint16_t ID,massage_callback_fun_t fun,void* config)
+void SEML_CAN_Rxmessage_Register(Can_Handle_t *can_handle,uint16_t ID,message_callback_fun_t fun,void* config)
 {
-	Massage_List_Register(&can_handle->RxMassage_list,ID,fun,config);
+	message_List_Register(&can_handle->Rxmessage_list,ID,fun,config);
 }
 
 /**
@@ -121,12 +121,12 @@ void SEML_CAN_RxMassage_Register(Can_Handle_t *can_handle,uint16_t ID,massage_ca
  * @param ID 报文ID
  * @param aData 数据指针
  * @param size 数据长度
- * @param massage_type 消息类型
+ * @param message_type 消息类型
  * @return 函数执行状态
  * @retval SEML_OK 发送完成
  * @retval SEML_ERROR 发送失败
  */
-SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t aData[], uint8_t size, uint16_t massage_type)
+SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t aData[], uint8_t size, uint16_t message_type)
 {
 #ifdef USE_HAL_DRIVER
 #define CAN_AddTxMessage(handle_, TxMessage, aData) HAL_CAN_AddTxMessage(handle_->hcan, TxMessage, aData, &Tx_Mailbox)
@@ -134,7 +134,7 @@ SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t 
 	CAN_TxHeaderTypeDef TxMessage;
 	// 对发送报文结构体TxMessage里的成员赋值
 	TxMessage.IDE = CAN_ID_STD; // 标准模式
-	TxMessage.RTR = massage_type;
+	TxMessage.RTR = message_type;
 	TxMessage.DLC = size;
 	TxMessage.TransmitGlobalTime = DISABLE;
 	TxMessage.StdId = ID;
@@ -146,21 +146,21 @@ SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t 
 	if (CAN_AddTxMessage(can_handle, &TxMessage, aData) == HAL_OK)
 	{
 		// 缓存不为空将缓存内数据加入发送邮箱,成功加入将其出队
-		if (can_handle->TxMassage_front != can_handle->TxMassage_rear)
-			if (CAN_AddTxMessage(can_handle, &can_handle->TxMassage_Buffer[can_handle->TxMassage_front], aData) == HAL_OK)
-				can_handle->TxMassage_front = (can_handle->TxMassage_front >= CAN_BUFFER_SIZE - 1) ? 0 : can_handle->TxMassage_front + 1;
+		if (can_handle->Txmessage_front != can_handle->Txmessage_rear)
+			if (CAN_AddTxMessage(can_handle, &can_handle->Txmessage_Buffer[can_handle->Txmessage_front], aData) == HAL_OK)
+				can_handle->Txmessage_front = (can_handle->Txmessage_front >= CAN_BUFFER_SIZE - 1) ? 0 : can_handle->Txmessage_front + 1;
 	}
 	else
 	{
 		// 发送失败进缓存，等待下次发送
-		can_handle->TxMassage_Buffer[can_handle->TxMassage_rear] = TxMessage;
+		can_handle->Txmessage_Buffer[can_handle->Txmessage_rear] = TxMessage;
 		// 缓存队列满覆盖最旧数据
-		if (can_handle->TxMassage_front == can_handle->TxMassage_rear + 1)
-			can_handle->TxMassage_front = (can_handle->TxMassage_front >= CAN_BUFFER_SIZE - 1) ? 0 : can_handle->TxMassage_front + 1;
-		can_handle->TxMassage_rear = (can_handle->TxMassage_rear >= CAN_BUFFER_SIZE - 1) ? 0 : can_handle->TxMassage_rear + 1;
+		if (can_handle->Txmessage_front == can_handle->Txmessage_rear + 1)
+			can_handle->Txmessage_front = (can_handle->Txmessage_front >= CAN_BUFFER_SIZE - 1) ? 0 : can_handle->Txmessage_front + 1;
+		can_handle->Txmessage_rear = (can_handle->Txmessage_rear >= CAN_BUFFER_SIZE - 1) ? 0 : can_handle->Txmessage_rear + 1;
 	}
 	// 缓存队列满
-	if (can_handle->TxMassage_front == can_handle->TxMassage_rear + 1)
+	if (can_handle->Txmessage_front == can_handle->Txmessage_rear + 1)
 		return SEML_ERROR;
 	else
 		return SEML_OK;

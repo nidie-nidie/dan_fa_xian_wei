@@ -21,6 +21,7 @@
 #include "Robo_USB.h"
 #include "PID.h"
 #include "Dji_Motor.h"
+#include "EzTuner.h"
 
 
 #ifndef __AUTOAIMING_TASK_H__
@@ -30,15 +31,15 @@
 #ifndef PI
 #define PI 3.1415926536f
 #endif
-#define GRAVITY 9.78
-#define VELOCITY 29.6f
-#define K 0.092f	//or K1 0.038f
-#define BIAS_TIME 100	//In ms, 由于预瞄无法做到完全精准，输入偏置时间
-#define S_BIAS 0.0087	//枪口距离车身中心的距离
-#define Z_BIAS 0.0	//yaw轴电机到枪口水平面的垂直距离
+// #define GRAVITY 9.78
+// #define VELOCITY 29.6f
+// #define K 0.092f	//or K1 0.038f
+// #define BIAS_TIME 100	//In ms, 由于预瞄无法做到完全精准，输入偏置时间
+// #define S_BIAS 0.0087	//枪口距离车身中心的距离
+// #define Z_BIAS 0.0	//yaw轴电机到枪口水平面的垂直距离
 
-#define HEADER 0x5A
-#define DETECT_COLOR 0	// 0-red 1-blue
+// #define HEADER 0x5A
+// #define DETECT_COLOR 0	// 0-red 1-blue
 
 typedef struct
 {

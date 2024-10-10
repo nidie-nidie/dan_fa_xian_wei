@@ -4,18 +4,18 @@
 #include "Robo_common.h"
 #include "Dji_Motor.h"
 #include "PID.h"
+#include "EzTuner.h"
 typedef struct 
 {
 	Motor_t *motor;
 	PIDConfig_t speed_PID;
 	PIDConfig_t position_PID;
-
-	PIDConfig_t speed_PID_AA;
-	PIDConfig_t position_PID_AA;
+	PIDConfig_t AA_PID;
 
 	float send_data;
 	float expect_speed;
 	float expect_angle;
+	float expect_AA;
 }Gimbal_Joint_t;
 
 typedef struct 

@@ -17,7 +17,7 @@
  *                       How to use this driver
  * ============================================================================
  * 1. 电机接收报文基于消息列表,所以需要先正确初始化消息列表才能使用.详细初始化
- *    方式见"massage.h".
+ *    方式见"message.h".
  * 2. 在初始化时候调用DJI_Motor_Init,需要向电机发送数据时候用DJI_Motor_Send.
  ******************************************************************************
  * @attention:
@@ -48,7 +48,7 @@
 #ifndef DJI_MOTOR_H
 #define DJI_MOTOR_H
 #include "SEML_common.h"
-#include "massage.h"
+#include "message.h"
 #include "Motor.h"
 #include "can_if.h"
 #include "timer.h"

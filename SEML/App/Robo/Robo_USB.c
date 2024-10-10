@@ -98,7 +98,7 @@ void set_send_packet(ReceivePacket *packet)
 static void send(ReceivePacket *packet)
 {
 	memcpy(usb_send, packet, sizeof(ReceivePacket)-2);
-  packet->checksum = get_CRC16_check_sum(usb_send, sizeof(ReceivePacket)-2, 0xffff);
+  	packet->checksum = get_CRC16_check_sum(usb_send, sizeof(ReceivePacket)-2, 0xffff);
 	memcpy(usb_send, packet, sizeof(ReceivePacket));
 	CDC_Transmit_FS(usb_send, sizeof(ReceivePacket));
 }
@@ -132,9 +132,9 @@ static void navigation_handler(void)
 	float value2 = received_navi.linear_vy;
 	float value3 = received_navi.angular_x;	
 
-	Robo_Push_Massage_Cmd("Forward",value1);
-	Robo_Push_Massage_Cmd("Left",value2);
-	Robo_Push_Massage_Cmd("Rotate",value3);	
+	Robo_Push_Message_Cmd("Forward",value1);
+	Robo_Push_Message_Cmd("Left",value2);
+	Robo_Push_Message_Cmd("Rotate",value3);	
 }
 
 static void init_packet(ReceivePacket *packet)

@@ -190,7 +190,7 @@ SEML_StatusTypeDef GetQueueRear(s_queue *queue, void *data);
  * @param[in] queue 队列结构体指针
  * @return 队列长度
  */
-uint16_t GetQueueLong(const s_queue *queue);
+uint16_t GetQueueLen(const s_queue *queue);
 
 /**
  * @brief 访问队列内元素

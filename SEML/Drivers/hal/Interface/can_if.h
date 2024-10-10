@@ -48,7 +48,7 @@
 #ifndef _CAN_IF_H_
 #define _CAN_IF_H_
 #include "SEML_common.h"
-#include "massage.h"
+#include "message.h"
 #ifndef CAN_BUFFER_SIZE
 #define CAN_BUFFER_SIZE 3
 #endif
@@ -58,10 +58,10 @@ typedef CAN_HandleTypeDef CAN_IF_t;
 typedef struct 
 {
 	CAN_IF_t *hcan;
-	Massage_List_t RxMassage_list;
-	CAN_TxHeaderTypeDef TxMassage_Buffer[CAN_BUFFER_SIZE];
-	uint16_t TxMassage_front;
-	uint16_t TxMassage_rear;
+	message_List_t Rxmessage_list;
+	CAN_TxHeaderTypeDef Txmessage_Buffer[CAN_BUFFER_SIZE];
+	uint16_t Txmessage_front;
+	uint16_t Txmessage_rear;
 	void *next;
 } Can_Handle_t;
 
@@ -75,19 +75,19 @@ typedef struct
  * @param id_buffer id缓存数组指针
  * @param size 缓存数组大小
  */
-void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, Massage_Pack_t *id_buffer, uint16_t size);
+void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, message_Pack_t *id_buffer, uint16_t size);
 /**
  * @brief can发送函数
  * @param can_handle can句柄
  * @param ID 报文ID
  * @param aData 数据指针
  * @param size 数据长度
- * @param massage_type 消息类型
+ * @param message_type 消息类型
  * @return 函数执行状态
  * @retval SEML_OK 发送完成
  * @retval SEML_ERROR 发送失败
  */
-SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t aData[], uint8_t size, uint16_t massage_type);
+SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t aData[], uint8_t size, uint16_t message_type);
 
 /**
  * @brief can接收回调函数注册
@@ -97,7 +97,7 @@ SEML_StatusTypeDef SEML_CAN_Send(Can_Handle_t *can_handle, uint16_t ID, uint8_t 
  * @param fun 回调函数
  * @param config 回调函数配置
  */
-void SEML_CAN_RxMassage_Register(Can_Handle_t *can_handle,uint16_t ID,massage_callback_fun_t fun,void* config);
+void SEML_CAN_Rxmessage_Register(Can_Handle_t *can_handle,uint16_t ID,message_callback_fun_t fun,void* config);
 
 /**
  * @brief can接收回调函数

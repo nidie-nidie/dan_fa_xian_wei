@@ -1900,7 +1900,7 @@
         <PaneID>0</PaneID>
       </Doc>
       <Doc>
-        <Name>..\SEML\Middlewares\System\massage.c</Name>
+        <Name>..\SEML\Middlewares\System\message.c</Name>
         <ColumnNumber>0</ColumnNumber>
         <TopLine>107</TopLine>
         <CurrentLine>146</CurrentLine>

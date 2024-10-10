@@ -50,7 +50,7 @@ float pw_speed(uint16_t pw)
 void Start_AA(void)
 {
     int temp = 1;
-    Robo_Push_Massage_Cmd("Set_AA_on",temp);
+    Robo_Push_Message_Cmd("Set_AA_on",temp);
 }
 /**
  * @brief 关自瞄
@@ -58,19 +58,19 @@ void Start_AA(void)
 void Stop_AA(void)
 {
     int temp = 0;
-    Robo_Push_Massage_Cmd("Set_AA_on",temp);
+    Robo_Push_Message_Cmd("Set_AA_on",temp);
 }
 
 void Recover_Shoot(void)
 {
     int temp = 1;
-    Robo_Push_Massage_Cmd("Recover", temp);
+    Robo_Push_Message_Cmd("Recover", temp);
 }
 
 void Stop_Recover(void)
 {
     int temp = 0;
-    Robo_Push_Massage_Cmd("Recover", temp);
+    Robo_Push_Message_Cmd("Recover", temp);
 }
 
 /**
@@ -104,7 +104,7 @@ void Back_Press_Hold(void)
 	
     Absolute_Speed.vx = Ramp_float(-Key_Max, Absolute_Speed.vx,FBA);	
     
-    Robo_Push_Massage_Cmd("Set_Move_X_Speed", Absolute_Speed.vx);
+    Robo_Push_Message_Cmd("Set_Move_X_Speed", Absolute_Speed.vx);
 }
 void Left_Press_Hold(void)
 {
@@ -167,7 +167,7 @@ uint16_t JUDGE_usGetChassis(void)
 {
 	uint16_t static temp_power;
 	temp_power = 100;//chassis.omni_wheel_chassis_power_limit.reference->game_robot_status.chassis_power_limit
-	//Robo_Get_Massage_Cmd("Power Limit", temp_power);
+	//Robo_Get_Message_Cmd("Power Limit", temp_power);
 	return temp_power;
 }
 
@@ -198,82 +198,13 @@ void Mode_Switch(Button_t *button)
     if(keyboard.key_Shift.status == Press_Hold)//.press_count%2 == 1)
     {
         flag = 2;
-        Robo_Push_Massage_Cmd("Spin", flag);
+        Robo_Push_Message_Cmd("Spin", flag);
     }
     else
     {
         flag = 3;
-        Robo_Push_Massage_Cmd("Spin", flag);
+        Robo_Push_Message_Cmd("Spin", flag);
     }
-}
-
-float level_to_power_limit(uint16_t level, uint16_t max_hp)
-{
-    float temp = 0;
-    switch (level)
-    {
-        case 1:
-            if(max_hp==150)
-                temp = 60;
-            else
-                temp = 45;
-            break;
-        case 2:
-            if(max_hp==175)
-                temp = 65;
-            else
-                temp = 50;
-            break;
-        case 3:
-            if(max_hp==200)
-                temp = 70;
-            else
-                temp = 55;
-            break;
-        case 4:
-            if(max_hp==225)
-                temp = 75;
-            else
-                temp = 60;
-            break;
-        case 5:
-            if(max_hp==250)
-                temp = 80;
-            else
-                temp = 65;
-            break;
-        case 6:
-            if(max_hp==275)
-                temp = 85;
-            else
-                temp = 70;
-            break;
-        case 7:
-            if(max_hp==300)
-                temp = 90;
-            else
-                temp = 75;
-            break;
-        case 8:
-            if(max_hp==325)
-                temp = 95;
-            else
-                temp = 80;
-            break;
-        case 9:
-            if(max_hp==350)
-                temp = 100;
-            else
-                temp = 90;
-            break;
-        case 10:
-            if(max_hp==400)
-                temp = 100;
-            else
-                temp = 100;
-            break;
-    }
-    return temp;
 }
 
 /**
@@ -286,15 +217,13 @@ void Chassis_KEY_Ctrl(void)
     temp = 2.7f;
     Motor_t *motor;
 	
-	Robo_Push_Massage_Cmd("Set_Chassis_Yaw_Angle", temp);
-    Robo_Get_Massage_Cmd("Gimbal_Yaw_Motor", motor);
+	Robo_Push_Message_Cmd("Set_Chassis_Yaw_Angle", temp);
+    Robo_Get_Message_Cmd("Gimbal_Yaw_Motor", motor);
     temp = Get_Motor_Position_Data(motor);
-	Robo_Push_Massage_Cmd("Real_Chassis_Yaw_Angle", temp);
+	Robo_Push_Message_Cmd("Real_Chassis_Yaw_Angle", temp);
     //依据功率上限选择最大速度
-    uint16_t level = chassis.omni_wheel_chassis_power_limit.reference.game_robot_status.robot_level;
-    uint16_t max_hp = chassis.omni_wheel_chassis_power_limit.reference.game_robot_status.maximum_HP;
-    Get_Chassis_Pow_Limit = 100;//power_limit_point[0];//((Reference_t *)referee)->game_robot_status.chassis_power_limit;//level_to_power_limit(level, max_hp);
-    Robo_Push_Massage_Cmd("Chassis_Pow_Limit" , Get_Chassis_Pow_Limit);
+    uint16_t Get_Chassis_Pow_Limit = ((Reference_t *)referee)->game_robot_status.chassis_power_limit;
+    Robo_Push_Message_Cmd("Chassis_Pow_Limit" , Get_Chassis_Pow_Limit);
     //判断超级电容状态，调整加速度以及最大速度
 	switch (DISABLE)
     {
@@ -366,29 +295,29 @@ if (power_limit_point[0] >= 45 && power_limit_point[0] <= 55) {
                 case 50:
                 case 55:
 					temp =- Round_SPEED_1 * Round_S;
-                    Robo_Push_Massage_Cmd("Chassis_vw_speed" , temp);					
+                    Robo_Push_Message_Cmd("Chassis_vw_speed" , temp);					
             	    break;
                 case 60:
             	case 65:
                 case 70:
                     temp =- Round_SPEED_2 * Round_S;
-                    Robo_Push_Massage_Cmd("Chassis_vw_speed" , temp);
+                    Robo_Push_Message_Cmd("Chassis_vw_speed" , temp);
             		break;
                 case 75:
                 case 80:
                 case 85:
 					temp =- Round_SPEED_3 * Round_S;	
-                    Robo_Push_Massage_Cmd("Chassis_vw_speed" , temp);				
+                    Robo_Push_Message_Cmd("Chassis_vw_speed" , temp);				
             	    break;
                 case 90:
                 case 95:
 				case 100: 
 					temp =- Round_SPEED_4 * Round_S;
-                    Robo_Push_Massage_Cmd("Chassis_vw_speed" , temp);
+                    Robo_Push_Message_Cmd("Chassis_vw_speed" , temp);
             		break;
             	default:
 					temp =- Round_SPEED * Round_S;
-                    Robo_Push_Massage_Cmd("Chassis_vw_speed" , temp);		
+                    Robo_Push_Message_Cmd("Chassis_vw_speed" , temp);		
             		break;
             }
 			break;
@@ -396,11 +325,11 @@ if (power_limit_point[0] >= 45 && power_limit_point[0] <= 55) {
 			break;
     }
     //temp =- 1.8f * Round_S;
-    Robo_Push_Massage_Cmd("Chassis_vw_speed" , temp);	
+    Robo_Push_Message_Cmd("Chassis_vw_speed" , temp);	
     //actual_vx = -Absolute_Speed.vx - Absolute_Speed.vy;
     //actual_vy = Absolute_Speed.vx - Absolute_Speed.vy;
-  Robo_Push_Massage_Cmd("Set_Move_X_Speed", Absolute_Speed.vx);
-    Robo_Push_Massage_Cmd("Set_Move_Y_Speed", Absolute_Speed.vy);
+  Robo_Push_Message_Cmd("Set_Move_X_Speed", Absolute_Speed.vx);
+    Robo_Push_Message_Cmd("Set_Move_Y_Speed", Absolute_Speed.vy);
 }
 
 /**
@@ -409,7 +338,7 @@ if (power_limit_point[0] >= 45 && power_limit_point[0] <= 55) {
 void GIMBAL_KEY_Ctrl(void)
 {   
     float temp;
-    Robo_Get_Massage_Cmd("Set_Gimbal_Pitch_Angle", gimbal.pitch.expect_angle);
+    Robo_Get_Message_Cmd("Set_Gimbal_Pitch_Angle", gimbal.pitch.expect_angle);
     temp = gimbal.pitch.expect_angle;
 /*     //使用电机刻度限位
 	if( (gimbal.pitch.motor->position < Pitch_Limit_High_Angle) && (RC_Ctrl.mouse.y<0) )	
@@ -424,8 +353,8 @@ void GIMBAL_KEY_Ctrl(void)
 	temp -= (Mouse_Sensitivit * RC_Ctrl.mouse.y);
     temp = Lowpass(temp, gimbal.pitch.expect_angle, 0.2f);
     //Ramp_float(, Absolute_Speed.vy,0.02f);
-    Robo_Push_Massage_Cmd("Set_Gimbal_Pitch_Angle", temp);
-    Robo_Get_Massage_Cmd("Set_Gimbal_Yaw_Angle", gimbal.yaw.expect_angle);
+    Robo_Push_Message_Cmd("Set_Gimbal_Pitch_Angle", temp);
+    Robo_Get_Message_Cmd("Set_Gimbal_Yaw_Angle", gimbal.yaw.expect_angle);
     temp = gimbal.yaw.expect_angle;
 	temp -= (Mouse_Sensitivit * RC_Ctrl.mouse.x);
     temp = Lowpass(temp, gimbal.yaw.expect_angle, 0.1f);
@@ -433,7 +362,7 @@ void GIMBAL_KEY_Ctrl(void)
 		temp -= 2 * PI;
 	else if (temp < -PI)
 		temp += 2 * PI;
-    Robo_Push_Massage_Cmd("Set_Gimbal_Yaw_Angle", temp);			
+    Robo_Push_Message_Cmd("Set_Gimbal_Yaw_Angle", temp);			
 }
 
 /**
@@ -442,7 +371,7 @@ void GIMBAL_KEY_Ctrl(void)
 void Gimbal_Shoot_Fire(Button_t *button)
 {
     int temp = Shoot_Fire;
-    Robo_Push_Massage_Cmd("Shoot_Mode", temp);
+    Robo_Push_Message_Cmd("Shoot_Mode", temp);
 }
 
 /**
@@ -451,7 +380,7 @@ void Gimbal_Shoot_Fire(Button_t *button)
 void Gimbal_Single_Shot(Button_t *button)
 {
     int temp = Shoot_Single_Shot;
-    Robo_Push_Massage_Cmd("Shoot_Mode", temp);
+    Robo_Push_Message_Cmd("Shoot_Mode", temp);
 }
 
 /**
@@ -460,7 +389,7 @@ void Gimbal_Single_Shot(Button_t *button)
 void Gimbal_Shoot_Off(Button_t *button)
 {
     int temp = Shoot_Ready;
-    Robo_Push_Massage_Cmd("Shoot_Mode", temp);
+    Robo_Push_Message_Cmd("Shoot_Mode", temp);
 }
 /*
 void MyRegister(void)

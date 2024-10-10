@@ -39,7 +39,6 @@
 #include "can_if.h"
 #include "timer.h"
 #include "BMI088driver.h"
-// #include "ist8310driver.h"
 #include "reference.h"
 #include "Mahony.h"
 #include "WS281x.h"
@@ -78,7 +77,6 @@ Button_t key1, key2;
 Keyboard_t keyboard;
 BMI088_Data_t BMI088;
 extern Task_Chassis_t chassis;
-// ist8310_Handle_t ist8310;
 /* pwm 占空比数值为uint16_t 类型，DMA传输时只能以半字输出，pixelBuffer应为uint16_t 类型 */
 Buzzer_t buzzer;
 uint32_t* referee;
@@ -98,7 +96,6 @@ uint16_t ws281x_buffer[1024*GRB];
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
 // void led_G_flash(void *config)
 // {
 // 	Toggle_LED_G();
@@ -184,15 +181,10 @@ int main(void)
 	Robo_Middleware_Init();
 	SEML_Timer_Delete(&timer_init);
 	Buzzer_Init(&buzzer,&htim4,TIM_CHANNEL_3,84000000);
-  Reference_Init(&reference,&huart6);
-  referee = (uint32_t*)(&reference);
-	power_limit_point = (uint16_t *)&(reference.game_robot_status.chassis_power_limit);
-
 	Buzzer_Task_B_B_B(&buzzer,100);
 	// 初始化DBUS
 	DR16_Init(&RC_Ctrl,&huart3);
 	// 初始化键盘
-	//Keyboard_t keyboard_handle;
 	Key_Init(&keyboard);
 	Key_Register(&keyboard);
 	// 初始化事件操作系统

@@ -4,6 +4,7 @@
 #include "Robo_common.h"
 #include "Dji_Motor.h"
 #include "PID.h"
+#include "EzTuner.h"
 
 #define dial_add 180
 

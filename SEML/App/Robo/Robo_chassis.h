@@ -9,6 +9,24 @@
 #include "main.h"
 #include "reference.h"
 #include "can_if.h"
+#include "usart.h"
+#include "EzTuner.h"
+
+typedef struct
+{
+	Motor_t *motor;
+	PIDConfig_t speed_PID;
+	float send_data;
+}driver_t;
+
+typedef struct
+{
+	float current_power;
+	float power_limit;
+	PIDConfig_t power_PID;
+	float max_translation_speed;
+	float max_rotation_speed;
+}Power_Control_t;
 
 typedef struct
 {
@@ -16,18 +34,16 @@ typedef struct
 	Chassis_Velocity_t expect_speed;			/**< 期望速度 */
 	Chassis_Velocity_t observation_speed; /**< 观测数据 */
 	Chassis_Mode_t mode;
-	struct
-	{
-		Motor_t *motor;
-		PIDConfig_t speed_PID;
-		float send_data;
-	} driver[4];
+
+	driver_t driver[4];
+
 	float expect_driver_speed[4];
+
 	PIDConfig_t yaw_follow_PID;
-	struct
-	{
-		Reference_t reference;
-	}omni_wheel_chassis_power_limit;
+
+	Power_Control_t power_control;
+
+	Reference_t referee;
 } Task_Chassis_t;
 
 

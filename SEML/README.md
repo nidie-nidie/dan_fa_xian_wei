@@ -67,7 +67,7 @@ SEML主要结构如下：
 
 ​		\- [HAL层-外设接口层](.\Drivers\hal\Interface\Interface.md)
 
-​		\- [系统库-消息模块](.\Middlewares\System\massage.md)
+​		\- [系统库-消息模块](.\Middlewares\System\message.md)
 
 ​		
 
@@ -142,7 +142,7 @@ SEML主要结构如下：
 
 ​	相关文档：
 
-​		\- [系统库-消息模块](.\Middlewares\System\massage.md)
+​		\- [系统库-消息模块](.\Middlewares\System\message.md)
 
 #### Communications
 

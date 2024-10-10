@@ -120,7 +120,7 @@ void Position_Update(Motor_t *motor, float new_data);
  * @param id_buffer id缓存数组指针
  * @param size 缓存数组大小
  */
-void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, Massage_Pack_t *id_buffer, uint16_t size);
+void SEML_CAN_Init(Can_Handle_t *can_handle,void *hcan, message_Pack_t *id_buffer, uint16_t size);
 /**
   * @brief  注册can的接收回调
   *         To be used instead of the weak predefined callback
@@ -154,7 +154,7 @@ HAL_StatusTypeDef HAL_CAN_RegisterCallback(CAN_HandleTypeDef *hcan, HAL_CAN_Call
 
 ```C
 // 消息列表缓存数组
-Massage_Pack_t massage_buffer[10];
+message_Pack_t message_buffer[10];
 // can句柄
 Can_Handle_t can1;
 // can接口初始化

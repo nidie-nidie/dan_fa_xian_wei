@@ -185,13 +185,13 @@ void HT_Motor_Clear_Err(HT_Motor_t *ht_motor)
 /**
  * @brief HT电机的接收回调函数
  * @param[out] ht_motor HT电机句柄
- * @param[in] massage_pack 接收数据包
+ * @param[in] message_pack 接收数据包
  */
-void HT_Motor_Callback(HT_Motor_t *ht_motor, Massage_Pack_t const *const massage_pack)
+void HT_Motor_Callback(HT_Motor_t *ht_motor, message_Pack_t const *const message_pack)
 {
 	uint8_t *data, longth,id;
 	uint16_t p_int, v_int, t_int;
-	longth = Get_Massage_Pack_Data(massage_pack, &data);
+	longth = Get_message_Pack_Data(message_pack, &data);
 	
 	// 检查长度是否正确
 	if (longth != 6)
@@ -236,7 +236,7 @@ void HT_Motor_Timeout_Callback(HT_Motor_t *ht_motor)
 Motor_t *HT_Motor_Init(HT_Motor_t *ht_motor, HT_Motor_Ctrl_Mode_t ctrl_mode, uint16_t master_id, uint16_t motor_id, Can_Handle_t *can_handle)
 {
 	assert_param(ht_motor != NULL);
-	SEML_CAN_RxMassage_Register(can_handle, master_id, HT_Motor_Callback, ht_motor);
+	SEML_CAN_Rxmessage_Register(can_handle, master_id, HT_Motor_Callback, ht_motor);
 	// 订阅报文消息
 	// 配置can句柄
 	ht_motor->tx_config.can_handle = can_handle;
