@@ -54,6 +54,11 @@ void adjust_motor_commands(float tau_cmd[], float omega_real[], int motor_count)
     }
 }
 
+// 低通滤波器
+float LowPassFilter(float current_value, float previous_value, float alpha) {
+    return alpha * current_value + (1 - alpha) * previous_value;
+}
+
 /**
  * @brief 将运动速度从云台坐标系转换为底盘坐标系
  * @param old_coordinate_velocity 云台坐标系速度
@@ -105,8 +110,11 @@ __weak void Chassis_Init(void)
 __weak void Chassis_Task(void *conifg)
 {
 	static float follow_yaw_angle, real_yaw_angle;
-	Chassis_Velocity_t velocity;
+	static float previous_vx = 0, previous_vy = 0;
+	Chassis_Velocity_t velocity, filtered_velocity;
 	float temp, temp2, temp_array[4];
+	float alpha = 0.2;
+	float temp_vx = 0, temp_vy = 0;
 	
 	// 获取话题
 	Robo_Get_Message_Cmd("Set_Move_X_Speed", velocity.vx);
@@ -117,14 +125,45 @@ __weak void Chassis_Task(void *conifg)
 	// 功率限制
 	chassis.power_control.power_limit = chassis.referee.game_robot_status.chassis_power_limit;
 	chassis.power_control.current_power = chassis.referee.power_heat_data.chassis_power;
-	float velocity_max, velocity_abs;
-	counter++;
-	
-	//if ((velocity.vx > 0.9 || velocity.vy > 0.9 || velocity.vx < -0.9 || velocity.vy < -0.9) && (counter > 1000))	// Max power mode
-	//{
-		//velocity_abs = sqrt(velocity.vx * velocity.vx + velocity.vy * velocity.vy);
-		//velocity_max = -Basic_PID_Controller(&chassis.power_control.power_PID, chassis.power_control.current_power, chassis.power_control.power_limit * 0.93);
-	//}
+	current_power = chassis.power_control.current_power;
+	power_limit = chassis.power_control.power_limit;
+
+	if (velocity.vx == 0 && velocity.vy == 0) {
+		// temp_vx = velocity.vx;
+		// temp_vy = velocity.vy;
+		velocity.vx = 0;
+		velocity.vy = 0;
+	} else if (chassis.power_control.power_limit * 0.86 < current_power) {
+		// temp_vx = velocity.vx * 0.55;
+		// temp_vy = velocity.vy * 0.55;
+		velocity.vx *= 0.55;
+		velocity.vy *= 0.55;
+	} else if (chassis.power_control.power_limit * 0.7 >  current_power) {
+		// temp_vx = velocity.vx + 0.15;
+		// temp_vy = velocity.vy + 0.15;
+		velocity.vx += 0.15;
+		velocity.vy += 0.15;
+	}
+
+		// 低通滤波器
+	// filtered_velocity.vx = alpha * temp_vx + (1 - alpha) * previous_vx;
+	// filtered_velocity.vy = alpha * temp_vy + (1 - alpha) * previous_vy;
+
+	// previous_vx = filtered_velocity.vx;
+	// previous_vy = filtered_velocity.vy;
+
+	// velocity.vx = filtered_velocity.vx;
+	// velocity.vy = filtered_velocity.vy;
+
+
+	// float velocity_max, velocity_abs;
+	// counter++;
+
+	// if ((velocity.vx > 0.9 || velocity.vy > 0.9 || velocity.vx < -0.9 || velocity.vy < -0.9) && (counter > 1000))	// Max power mode
+	// {
+	// 	velocity_abs = sqrt(velocity.vx * velocity.vx + velocity.vy * velocity.vy);
+	// 	velocity_max = -Basic_PID_Controller(&chassis.power_control.power_PID, chassis.power_control.current_power, chassis.power_control.power_limit * 0.93);
+	// }
 	
 	// 处理数据到0~360
 	follow_yaw_angle = follow_yaw_angle;
@@ -199,3 +238,4 @@ static Chassis_Velocity_t coordinate_conversion(Chassis_Velocity_t *old_coordina
 	chassis_coordinate_velocity.vw = old_coordinate_velocity->vw;
 	return chassis_coordinate_velocity;
 }
+
