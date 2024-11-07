@@ -13,9 +13,17 @@ int counter = 0;
 uint16_t power_limit, current_power;
 float power_limit_percentage;
 
+
+/*
+(0.1,0.01) max = 217 
+(0.9,0.01) max = 117
+
+*/
 // 定义常数
-const float k1 = 0.1;  // 根据实际需要调整
+const float k1 = 0.9;  // 根据实际需要调整
 const float k2 = 0.01; // 根据实际需要调整
+
+float test_k;
 
 // 计算缩放系数k
 float calculate_k(float tau_cmd[], float omega_real[], int motor_count) {
@@ -35,7 +43,7 @@ float calculate_k(float tau_cmd[], float omega_real[], int motor_count) {
     float denominator = 2 * k1 * sum_tau2_cmd;
 
     // 缩放系数k
-    float k = (A + B) / denominator;
+    float k = (B + A) / denominator;
 
     return k;
 }
@@ -45,12 +53,16 @@ void adjust_motor_commands(float tau_cmd[], float omega_real[], int motor_count)
     // 判断当前功率是否超过最大限制
     if (current_power > power_limit * 0.95) {
         // 计算缩放系数k
-        float k = calculate_k(tau_cmd, omega_real, motor_count);
+		float k = calculate_k(tau_cmd, omega_real, motor_count);
+		test_k = k;
 
-        // 根据缩放系数调整力矩指令
-        for (int i = 0; i < motor_count; i++) {
-            tau_cmd[i] *= k;
-        }
+        //if ((abs(k)) <= 1) {
+			// 根据缩放系数调整力矩指令
+        	for (int i = 0; i < motor_count; i++) {
+        		tau_cmd[i] *= k;
+        	}
+		//}
+		
     }
 }
 
@@ -119,6 +131,7 @@ __weak void Chassis_Task(void *conifg)
 	// 获取话题
 	Robo_Get_Message_Cmd("Set_Move_X_Speed", velocity.vx);
 	Robo_Get_Message_Cmd("Set_Move_Y_Speed", velocity.vy);
+	Robo_Get_Message_Cmd("Set_Move_W_Speed", velocity.vw);
 	Robo_Get_Message_Cmd("Set_Chassis_Yaw_Angle", follow_yaw_angle);
 	Robo_Get_Message_Cmd("Real_Chassis_Yaw_Angle", real_yaw_angle);
 	Robo_Get_Message_Cmd("Chassis_Mode", chassis.mode);
@@ -128,22 +141,22 @@ __weak void Chassis_Task(void *conifg)
 	current_power = chassis.power_control.current_power;
 	power_limit = chassis.power_control.power_limit;
 
-	if (velocity.vx == 0 && velocity.vy == 0) {
-		// temp_vx = velocity.vx;
-		// temp_vy = velocity.vy;
-		velocity.vx = 0;
-		velocity.vy = 0;
-	} else if (chassis.power_control.power_limit * 0.86 < current_power) {
-		// temp_vx = velocity.vx * 0.55;
-		// temp_vy = velocity.vy * 0.55;
-		velocity.vx *= 0.55;
-		velocity.vy *= 0.55;
-	} else if (chassis.power_control.power_limit * 0.7 >  current_power) {
-		// temp_vx = velocity.vx + 0.15;
-		// temp_vy = velocity.vy + 0.15;
-		velocity.vx += 0.15;
-		velocity.vy += 0.15;
-	}
+	// if (velocity.vx == 0 && velocity.vy == 0) {
+	// 	// temp_vx = velocity.vx;
+	// 	// temp_vy = velocity.vy;
+	// 	velocity.vx = 0;
+	// 	velocity.vy = 0;
+	// } else if (chassis.power_control.power_limit * 0.86 < current_power) {
+	// 	// temp_vx = velocity.vx * 0.55;
+	// 	// temp_vy = velocity.vy * 0.55;
+	// 	velocity.vx *= 0.55;
+	// 	velocity.vy *= 0.55;
+	// } else if (chassis.power_control.power_limit * 0.7 >  current_power) {
+	// 	// temp_vx = velocity.vx + 0.15;
+	// 	// temp_vy = velocity.vy + 0.15;
+	// 	velocity.vx += 0.15;
+	// 	velocity.vy += 0.15;
+	// }
 
 		// 低通滤波器
 	// filtered_velocity.vx = alpha * temp_vx + (1 - alpha) * previous_vx;
@@ -169,14 +182,14 @@ __weak void Chassis_Task(void *conifg)
 	follow_yaw_angle = follow_yaw_angle;
 	real_yaw_angle = real_yaw_angle;
 	// 将运动速度从云台坐标系转换为底盘坐标系
-	velocity.vw = 0;
+	// velocity.vw = 0;
 	chassis.expect_speed = coordinate_conversion(&velocity,follow_yaw_angle,real_yaw_angle);
 	// 获取旋转方式
-	if(RC_Ctrl.keyboard.key_Shift == 1)	//Spin Mode
+	if(RC_Ctrl.keyboard.key_Shift == 1 || RC_Ctrl.rc.s1 == 1)	//Spin Mode
 	{
 		chassis.expect_speed.vw = PI;
 	}
-	else	//Chassis Follow Yaw
+	else if (!(RC_Ctrl.rc.s1 == 1))	//Chassis Follow Yaw
 	{
 		temp = Zero_Crossing_Process(2 * PI, follow_yaw_angle, real_yaw_angle);
 		chassis.expect_speed.vw = Basic_PID_Controller(&chassis.yaw_follow_PID, temp, real_yaw_angle);
@@ -218,6 +231,7 @@ __weak void Chassis_Task(void *conifg)
 	}
 	//Motor_Send_Data(chassis.driver[i].motor, chassis.driver[i].send_data);
 }
+
 /**
  * @brief 将运动速度从云台坐标系转换为底盘坐标系
  * @param old_coordinate_velocity 云台坐标系速度

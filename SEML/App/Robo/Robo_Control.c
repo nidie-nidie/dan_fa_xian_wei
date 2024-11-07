@@ -45,6 +45,19 @@ __weak void Remote_Control(void)
 	temp = Get_Motor_Position_Data(motor);
 	
 	Robo_Push_Message_Cmd("Real_Chassis_Yaw_Angle", temp);
+
+	// S1_UP开启小陀螺
+	if(RC_Ctrl.rc.s1 == 1)
+	{
+		if (RC_Ctrl.rc.ch0 > DR16_RC_OFFSET || RC_Ctrl.rc.ch1 > DR16_RC_OFFSET) {
+			temp = PI;
+			Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
+		} else {
+			temp = 1.3f * PI;
+			Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
+		}
+		
+	}
 }
 
 __weak void Robo_Control_Init(void *config)
@@ -67,9 +80,7 @@ __weak void Robo_Control_Task(void *config)
 	Robo_Push_message_Data("Set_Gimbal_Imu_Data", (void *)&AHRS.euler_angle, sizeof(AHRS.euler_angle));
 	Robo_Push_Message_Cmd("Real_Chassis_Yaw_Angle", temp_f);
 	// S1控制源
-	switch (RC_Ctrl.rc.s1)
-	{
-	case RC_S_DOWM:
+	if (RC_Ctrl.rc.s1 == RC_S_DOWM) {
 		control.remote_source = Scource_None;
 		temp = 0;
 		robo_control_flag.remote_off = 1;
@@ -79,8 +90,8 @@ __weak void Robo_Control_Task(void *config)
 		Robo_Push_Message_Cmd("Shoot_Mode", temp);
 		flag = 0;
 		Robo_Push_Message_Cmd("Set_AA_on", flag);
-		break;
-	case RC_S_MID:
+
+	} else if (RC_Ctrl.rc.s1 == RC_S_MID || RC_Ctrl.rc.s1 == RC_S_UP) {
 		control.remote_source = Scource_Remote;
 		robo_control_flag.remote_off = 0;
 		Remote_Control();
@@ -110,72 +121,71 @@ __weak void Robo_Control_Task(void *config)
 		default:
 			break;
 		}
-		break;
-	case RC_S_UP:
-		control.remote_source = Scource_Key;
-		robo_control_flag.remote_off = 0;
-		//MyRegister();
-		Chassis_KEY_Ctrl();
-		GIMBAL_KEY_Ctrl();
-		temp = Shoot_Ready;
-		Robo_Push_Message_Cmd("Shoot_Mode", temp);
-		if(keyboard.mouse_press_left.status == Press_Hold)
-		{
-			temp = Shoot_Fire;
-			Robo_Push_Message_Cmd("Shoot_Mode", temp);
-		}
-		else if(keyboard.mouse_press_left.status == Single_Clink)
-		{
-			temp = Shoot_Single_Shot;
-			Robo_Push_Message_Cmd("Shoot_Mode", temp);
-		}
-		// //Auto_Control();
-		// // s2模式
-		// switch (RC_Ctrl.rc.s2)
-		// {
-		// case RC_S_DOWM:
-		// 	temp = Shoot_Off;
-		// 	Robo_Push_Message_Cmd("Shoot_Mode", temp);
-		// 	break;
-		// case RC_S_MID:
-		// 	//Auto_Control();
-		// 	temp = Shoot_Off;
-		// 	Robo_Push_Message_Cmd("Shoot_Mode", temp);
-		// 	break;
-		// case RC_S_UP:
-			// 鼠标左键模式
-		/*
-			if(rc_ctrl.mouse.press_l)
-			{
-				temp = Shoot_Fire;
-				Robo_Push_Message_Cmd("shoot_mode", temp);
-			}
-			else
-			{
-				temp = Shoot_Ready;
-				Robo_Push_Message_Cmd("shoot_mode", temp);
-			}*/
-		// 	break;
-		// default:
-		// 	break;
-		// }
-		//鼠标右键模式
-		if(RC_Ctrl.mouse.press_r)
-		{
-			flag = 1;
-			Robo_Push_Message_Cmd("Set_AA_on", flag);
-		}
-		else
-		{
-			Robo_Get_Message_Cmd("Set_AA_on", temp);
-			if(temp == 1)
-			{
-				Robo_Push_Message_Cmd("Set_Gimbal_Yaw_Angle", AHRS.euler_angle.yaw);
-				Robo_Push_Message_Cmd("Set_Gimbal_Pitch_Angle", AHRS.euler_angle.pitch);
-			}
-			flag = 0;
-			Robo_Push_Message_Cmd("Set_AA_on", flag);
-		}
-		break;
 	}
+	// case RC_S_UP:
+	// 	control.remote_source = Scource_Key;
+	// 	robo_control_flag.remote_off = 0;
+	// 	//MyRegister();
+	// 	Chassis_KEY_Ctrl();
+	// 	GIMBAL_KEY_Ctrl();
+	// 	temp = Shoot_Ready;
+	// 	Robo_Push_Message_Cmd("Shoot_Mode", temp);
+	// 	if(keyboard.mouse_press_left.status == Press_Hold)
+	// 	{
+	// 		temp = Shoot_Fire;
+	// 		Robo_Push_Message_Cmd("Shoot_Mode", temp);
+	// 	}
+	// 	else if(keyboard.mouse_press_left.status == Single_Clink)
+	// 	{
+	// 		temp = Shoot_Single_Shot;
+	// 		Robo_Push_Message_Cmd("Shoot_Mode", temp);
+	// 	}
+	// 	// //Auto_Control();
+	// 	// // s2模式
+	// 	// switch (RC_Ctrl.rc.s2)
+	// 	// {
+	// 	// case RC_S_DOWM:
+	// 	// 	temp = Shoot_Off;
+	// 	// 	Robo_Push_Message_Cmd("Shoot_Mode", temp);
+	// 	// 	break;
+	// 	// case RC_S_MID:
+	// 	// 	//Auto_Control();
+	// 	// 	temp = Shoot_Off;
+	// 	// 	Robo_Push_Message_Cmd("Shoot_Mode", temp);
+	// 	// 	break;
+	// 	// case RC_S_UP:
+	// 		// 鼠标左键模式
+	// 	/*
+	// 		if(rc_ctrl.mouse.press_l)
+	// 		{
+	// 			temp = Shoot_Fire;
+	// 			Robo_Push_Message_Cmd("shoot_mode", temp);
+	// 		}
+	// 		else
+	// 		{
+	// 			temp = Shoot_Ready;
+	// 			Robo_Push_Message_Cmd("shoot_mode", temp);
+	// 		}*/
+	// 	// 	break;
+	// 	// default:
+	// 	// 	break;
+	// 	// }
+	// 	//鼠标右键模式
+	// 	if(RC_Ctrl.mouse.press_r)
+	// 	{
+	// 		flag = 1;
+	// 		Robo_Push_Message_Cmd("Set_AA_on", flag);
+	// 	}
+	// 	else
+	// 	{
+	// 		Robo_Get_Message_Cmd("Set_AA_on", temp);
+	// 		if(temp == 1)
+	// 		{
+	// 			Robo_Push_Message_Cmd("Set_Gimbal_Yaw_Angle", AHRS.euler_angle.yaw);
+	// 			Robo_Push_Message_Cmd("Set_Gimbal_Pitch_Angle", AHRS.euler_angle.pitch);
+	// 		}
+	// 		flag = 0;
+	// 		Robo_Push_Message_Cmd("Set_AA_on", flag);
+	// 	}
+	// 	break;
 }
