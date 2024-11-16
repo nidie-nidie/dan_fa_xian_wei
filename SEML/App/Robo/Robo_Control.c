@@ -47,17 +47,17 @@ __weak void Remote_Control(void)
 	Robo_Push_Message_Cmd("Real_Chassis_Yaw_Angle", temp);
 
 	// S1_UP开启小陀螺
-	if(RC_Ctrl.rc.s1 == 1)
-	{
-		if (RC_Ctrl.rc.ch0 > DR16_RC_OFFSET || RC_Ctrl.rc.ch1 > DR16_RC_OFFSET) {
-			temp = PI;
-			Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
-		} else {
-			temp = 1.3f * PI;
-			Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
-		}
+	// if(RC_Ctrl.rc.s1 == 1)
+	// {
+	// 	if (RC_Ctrl.rc.ch0 > DR16_RC_OFFSET || RC_Ctrl.rc.ch1 > DR16_RC_OFFSET) {
+	// 		temp = PI;
+	// 		Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
+	// 	} else {
+	// 		temp = 1.3f * PI;
+	// 		Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
+	// 	}
 		
-	}
+	// }
 }
 
 __weak void Robo_Control_Init(void *config)

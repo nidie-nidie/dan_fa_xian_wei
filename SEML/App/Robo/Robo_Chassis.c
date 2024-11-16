@@ -23,6 +23,7 @@ float power_limit_percentage;
 const float k1 = 0.9;  // 根据实际需要调整
 const float k2 = 0.01; // 根据实际需要调整
 
+//（0.9 0.01） max = 117
 float test_k;
 
 // 计算缩放系数k
@@ -182,14 +183,18 @@ __weak void Chassis_Task(void *conifg)
 	follow_yaw_angle = follow_yaw_angle;
 	real_yaw_angle = real_yaw_angle;
 	// 将运动速度从云台坐标系转换为底盘坐标系
-	// velocity.vw = 0;
+	velocity.vw = 0;
 	chassis.expect_speed = coordinate_conversion(&velocity,follow_yaw_angle,real_yaw_angle);
 	// 获取旋转方式
-	if(RC_Ctrl.keyboard.key_Shift == 1 || RC_Ctrl.rc.s1 == 1)	//Spin Mode
+	if(RC_Ctrl.rc.s1 == 1 || RC_Ctrl.keyboard.key_Shift == 1)
 	{
-		chassis.expect_speed.vw = PI;
-	}
-	else if (!(RC_Ctrl.rc.s1 == 1))	//Chassis Follow Yaw
+		if (RC_Ctrl.rc.ch0 != DR16_RC_OFFSET || RC_Ctrl.rc.ch1 != DR16_RC_OFFSET) {
+			chassis.expect_speed.vw = 1.0f * PI;
+		} else {
+			chassis.expect_speed.vw = 3.0f * PI;
+		}
+		
+	} else if (!(RC_Ctrl.rc.s1 == 1))	//Chassis Follow Yaw
 	{
 		temp = Zero_Crossing_Process(2 * PI, follow_yaw_angle, real_yaw_angle);
 		chassis.expect_speed.vw = Basic_PID_Controller(&chassis.yaw_follow_PID, temp, real_yaw_angle);
