@@ -186,13 +186,13 @@
 #define Chassis_KI 0.5f
 #define Chassis_KD 0
 
-#define Gimbal_Follow_KP 10
+#define Gimbal_Follow_KP 8
 #define Gimbal_Follow_KI 0
 #define Gimbal_Follow_KD 0
 
-#define Power_Control_KP 0.005f
-#define Power_Control_KI 0.008f
-#define Power_Control_KD 0.005f
+#define Power_Control_KP 5.0f
+#define Power_Control_KI 0.0f
+#define Power_Control_KD 0.0f
 #define Power_Control_MAXOUT 120
 
 //Power Control

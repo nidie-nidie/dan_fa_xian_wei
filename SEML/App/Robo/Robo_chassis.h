@@ -21,15 +21,6 @@ typedef struct
 
 typedef struct
 {
-	float current_power;
-	float power_limit;
-	PIDConfig_t power_PID;
-	float max_translation_speed;
-	float max_rotation_speed;
-}Power_Control_t;
-
-typedef struct
-{
 	Chassis_Kinematic_t solve;						/**< 底盘运动学解算句柄 */
 	Chassis_Velocity_t expect_speed;			/**< 期望速度 */
 	Chassis_Velocity_t observation_speed; /**< 观测数据 */
@@ -40,8 +31,7 @@ typedef struct
 	float expect_driver_speed[4];
 
 	PIDConfig_t yaw_follow_PID;
-
-	Power_Control_t power_control;
+	PIDConfig_t buffer_PID;
 
 	Reference_t referee;
 } Task_Chassis_t;

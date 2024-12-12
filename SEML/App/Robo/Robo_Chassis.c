@@ -9,68 +9,6 @@ float FL;
 float FR;
 float BL;
 float BR;
-int counter = 0;
-uint16_t power_limit, current_power;
-float power_limit_percentage;
-
-
-/*
-(0.1,0.01) max = 217 
-(0.9,0.01) max = 117
-
-*/
-// 定义常数
-const float k1 = 0.9;  // 根据实际需要调整
-const float k2 = 0.01; // 根据实际需要调整
-
-//（0.9 0.01） max = 117
-float test_k;
-
-// 计算缩放系数k
-float calculate_k(float tau_cmd[], float omega_real[], int motor_count) {
-    float sum_tau2_cmd = 0.0;
-    float sum_omega2_real = 0.0;
-    float sum_omega_tau_cmd = 0.0;
-
-    for (int i = 0; i < motor_count; i++) {
-        sum_tau2_cmd += tau_cmd[i] * tau_cmd[i]; // 力矩指令的平方和
-        sum_omega2_real += omega_real[i] * omega_real[i]; // 实际转速的平方和
-        sum_omega_tau_cmd += omega_real[i] * tau_cmd[i];  // 真实转速与指令力矩的乘积
-    }
-
-    // 计算公式中的中间项
-    float A = sum_omega_tau_cmd;
-    float B = sqrt(A * A - 4 * k1 * sum_tau2_cmd * (k2 * sum_omega2_real - power_limit));
-    float denominator = 2 * k1 * sum_tau2_cmd;
-
-    // 缩放系数k
-    float k = (B + A) / denominator;
-
-    return k;
-}
-
-// 主函数: 调整电机的力矩指令
-void adjust_motor_commands(float tau_cmd[], float omega_real[], int motor_count) {
-    // 判断当前功率是否超过最大限制
-    if (current_power > power_limit * 0.95) {
-        // 计算缩放系数k
-		float k = calculate_k(tau_cmd, omega_real, motor_count);
-		test_k = k;
-
-        //if ((abs(k)) <= 1) {
-			// 根据缩放系数调整力矩指令
-        	for (int i = 0; i < motor_count; i++) {
-        		tau_cmd[i] *= k;
-        	}
-		//}
-		
-    }
-}
-
-// 低通滤波器
-float LowPassFilter(float current_value, float previous_value, float alpha) {
-    return alpha * current_value + (1 - alpha) * previous_value;
-}
 
 /**
  * @brief 将运动速度从云台坐标系转换为底盘坐标系
@@ -111,11 +49,16 @@ __weak void Chassis_Init(void)
 	PID_Init(&chassis.driver[CHASSIS_BR].speed_PID, Chassis_KP, Chassis_KI, Chassis_KD, temp, -temp, 0.001f);
 	temp = PI;
 	PID_Init(&chassis.yaw_follow_PID, Gimbal_Follow_KP, Gimbal_Follow_KI, Gimbal_Follow_KD, temp, -temp, 0.001f);
-	PID_Init(&chassis.power_control.power_PID, Power_Control_KP, Power_Control_KI, Power_Control_KD, Power_Control_MAXOUT, -Power_Control_MAXOUT, 0.001f);	// Watt to m/s
+	PID_Init(&chassis.buffer_PID, Power_Control_KP, Power_Control_KI, Power_Control_KD, Power_Control_MAXOUT, -Power_Control_MAXOUT, 0.001f);
 
 	//Init Referee
 	Reference_Init(&chassis.referee,&huart6);
 }
+
+float max_power, realtime_power, power_buffer;
+float sum_data_ratio = 0;
+float send_data_sum = 0;
+
 /**
  * @brief 底盘任务
  * @note 该函数定义为弱函数，可以依此为模板定义新的同名函数替换
@@ -137,47 +80,9 @@ __weak void Chassis_Task(void *conifg)
 	Robo_Get_Message_Cmd("Real_Chassis_Yaw_Angle", real_yaw_angle);
 	Robo_Get_Message_Cmd("Chassis_Mode", chassis.mode);
 	// 功率限制
-	chassis.power_control.power_limit = chassis.referee.game_robot_status.chassis_power_limit;
-	chassis.power_control.current_power = chassis.referee.power_heat_data.chassis_power;
-	current_power = chassis.power_control.current_power;
-	power_limit = chassis.power_control.power_limit;
-
-	// if (velocity.vx == 0 && velocity.vy == 0) {
-	// 	// temp_vx = velocity.vx;
-	// 	// temp_vy = velocity.vy;
-	// 	velocity.vx = 0;
-	// 	velocity.vy = 0;
-	// } else if (chassis.power_control.power_limit * 0.86 < current_power) {
-	// 	// temp_vx = velocity.vx * 0.55;
-	// 	// temp_vy = velocity.vy * 0.55;
-	// 	velocity.vx *= 0.55;
-	// 	velocity.vy *= 0.55;
-	// } else if (chassis.power_control.power_limit * 0.7 >  current_power) {
-	// 	// temp_vx = velocity.vx + 0.15;
-	// 	// temp_vy = velocity.vy + 0.15;
-	// 	velocity.vx += 0.15;
-	// 	velocity.vy += 0.15;
-	// }
-
-		// 低通滤波器
-	// filtered_velocity.vx = alpha * temp_vx + (1 - alpha) * previous_vx;
-	// filtered_velocity.vy = alpha * temp_vy + (1 - alpha) * previous_vy;
-
-	// previous_vx = filtered_velocity.vx;
-	// previous_vy = filtered_velocity.vy;
-
-	// velocity.vx = filtered_velocity.vx;
-	// velocity.vy = filtered_velocity.vy;
-
-
-	// float velocity_max, velocity_abs;
-	// counter++;
-
-	// if ((velocity.vx > 0.9 || velocity.vy > 0.9 || velocity.vx < -0.9 || velocity.vy < -0.9) && (counter > 1000))	// Max power mode
-	// {
-	// 	velocity_abs = sqrt(velocity.vx * velocity.vx + velocity.vy * velocity.vy);
-	// 	velocity_max = -Basic_PID_Controller(&chassis.power_control.power_PID, chassis.power_control.current_power, chassis.power_control.power_limit * 0.93);
-	// }
+	max_power = chassis.referee.game_robot_status.chassis_power_limit;
+	realtime_power = chassis.referee.power_heat_data.chassis_power;
+	power_buffer = chassis.referee.power_heat_data.chassis_power_buffer;
 	
 	// 处理数据到0~360
 	follow_yaw_angle = follow_yaw_angle;
@@ -193,48 +98,51 @@ __weak void Chassis_Task(void *conifg)
 		} else {
 			chassis.expect_speed.vw = 3.0f * PI;
 		}
-		
+		chassis.expect_speed.vw *= ((0.575f/70)*(max_power-50) + 0.625);
 	} else if (!(RC_Ctrl.rc.s1 == 1))	//Chassis Follow Yaw
 	{
 		temp = Zero_Crossing_Process(2 * PI, follow_yaw_angle, real_yaw_angle);
 		chassis.expect_speed.vw = Basic_PID_Controller(&chassis.yaw_follow_PID, temp, real_yaw_angle);
 	}
 
-
-	// 底盘运动学解算
-	for (int i = 0; i < 4; i++)
-		temp_array[i] = chassis.driver[i].motor->speed;
-	Chassis_Inverse_Kinematics(&chassis.solve, &chassis.expect_speed, chassis.expect_driver_speed);
-	Chassis_Forward_Kinematics(&chassis.solve, temp_array, &chassis.observation_speed);
-	Robo_Push_message_Data("Chassis_Observation_Data", &chassis.observation_speed, sizeof(Chassis_Velocity_t));
+	if(abs(chassis.expect_speed.vw) >= 1){
+		chassis.expect_speed.vx *= (80/max_power)*((0.365f/70)*(max_power-50) + 0.4625);
+		chassis.expect_speed.vy *= (80/max_power)*((0.365f/70)*(max_power-50) + 0.4625);
+	}
 	
-	// 底盘速度环
-	for (int i = 0; i < 4; i++)
-	{
-		if (robo_control_flag.remote_off == 0)
-		{
-			temp = Get_Motor_Speed_Data(chassis.driver[i].motor);
-			chassis.driver[i].send_data = Basic_PID_Controller(&chassis.driver[i].speed_PID, chassis.expect_driver_speed[i], temp);
-		}
-		else
-			chassis.driver[i].send_data = 0;
-	}
+	// FD kinematic
+	// chassis.expect_speed.vx *= max_power / 100;
+	// chassis.expect_speed.vy *= max_power / 100;
+	// chassis.expect_speed.vw *= max_power / 80;
+	chassis.expect_speed.vx *= max_power / 80;
+	chassis.expect_speed.vy *= max_power / 80;
+    Chassis_Inverse_Kinematics(&chassis.solve, &chassis.expect_speed, chassis.expect_driver_speed);
 
-	float tau_cmd[4];
-	float omega_real[4];
+    // PID Calc
+    for (int i = 0; i < 4; i++)
+    {
+        if (robo_control_flag.remote_off == 0)
+        {
+            float motor_speed = Get_Motor_Speed_Data(chassis.driver[i].motor);
+            chassis.driver[i].send_data = Basic_PID_Controller(&chassis.driver[i].speed_PID, chassis.expect_driver_speed[i], motor_speed);
+        }
+        else
+            chassis.driver[i].send_data = 0;
+    }	
+	
+#include "chassis_power_control.h"
+	float motor_send_data[4];
+	power_control(&chassis, motor_send_data, send_data_sum);
+	
+	send_data_sum = 0;
 	for (int i = 0; i < 4; i++)
 	{
-		tau_cmd[i] = chassis.driver[i].send_data;
-		omega_real[i] = Get_Motor_Speed_Data(chassis.driver[i].motor);
+		Motor_Send_Data(chassis.driver[i].motor, motor_send_data[i]);
+		send_data_sum += abs(motor_send_data[i]);
 	}
-
-	// 调整力矩指令
-    adjust_motor_commands(tau_cmd, omega_real, 4);
-	for (int i = 0; i < 4; i++)
-	{
-		Motor_Send_Data(chassis.driver[i].motor, tau_cmd[i]);
-	}
-	//Motor_Send_Data(chassis.driver[i].motor, chassis.driver[i].send_data);
+	// sum_data_ratio = realtime_power / send_data_sum;
+	sum_data_ratio = 0.01;
+	send_data_sum *= sum_data_ratio;
 }
 
 /**
