@@ -191,11 +191,11 @@ int main(void)
 	HAL_TIM_RegisterCallback(&htim7, HAL_TIM_PERIOD_ELAPSED_CB_ID, Event_OS_Callback);
 	static Event_Task_Handle_t control_task_handle,chassis_task_handle,gambal_task_handle,shoot_task_handle,USB_task_handle,AA_task_handle;
 	Event_OS_Task_Register(&control_task_handle,1,EOS_High_Priority,Robo_Control_Init,Robo_Control_Task,NULL);
-	Event_OS_Task_Register(&chassis_task_handle,1,EOS_High_Priority,Chassis_Init,Chassis_Task,NULL);
-	Event_OS_Task_Register(&gambal_task_handle,1,EOS_High_Priority,Gimbal_Init,Gimbal_Task,NULL);
+	//Event_OS_Task_Register(&chassis_task_handle,1,EOS_High_Priority,Chassis_Init,Chassis_Task,NULL);
+	//Event_OS_Task_Register(&gambal_task_handle,1,EOS_High_Priority,Gimbal_Init,Gimbal_Task,NULL);
   Event_OS_Task_Register(&shoot_task_handle,1,EOS_High_Priority,Shoot_Init,Shoot_Task,NULL);
   Event_OS_Task_Register(&USB_task_handle,1,EOS_High_Priority,USB_Init,USB_Task,NULL);
-  Event_OS_Task_Register(&AA_task_handle,1,EOS_High_Priority,AA_Init,AA_Task,NULL);
+  //Event_OS_Task_Register(&AA_task_handle,1,EOS_High_Priority,AA_Init,AA_Task,NULL);
 	HAL_TIM_Base_Start_IT(&htim7);
   /* USER CODE END 2 */
 

@@ -11,7 +11,7 @@ __weak void Gimbal_Init(void)
 	static SISO_Controller_t yaw_s_controller,pitch_s_controller;
 	float temp;
 	// 绑定电机
-	gimbal.pitch.motor = DJI_Motor_Init(&pitch_motor, DJI_Motor_GM6020, Pitch_ID, &Pitch_CAN);
+	//gimbal.pitch.motor = DJI_Motor_Init(&pitch_motor, DJI_Motor_GM6020, Pitch_ID, &Pitch_CAN);
 	gimbal.yaw.motor = DJI_Motor_Init(&yaw_motor, DJI_Motor_GM6020, Yaw_ID, &Yaw_CAN);
 	// 发送电机话题
 	Robo_Push_Message_Cmd("Gimbal_Pitch_Motor",gimbal.pitch.motor);
@@ -25,59 +25,94 @@ __weak void Gimbal_Init(void)
 	PID_Init(&gimbal.yaw.speed_PID, Yaw_Speed_KP, Yaw_Speed_KI, Yaw_Speed_KD, temp, -temp, 0.001f);
 	PID_Init(&gimbal.yaw.position_PID, Yaw_Position_KP, Yaw_Position_KI, Yaw_Position_KD, Yaw_Position_MAXOUT, -Yaw_Position_MAXOUT, 0.001f);
 
-	// 初始化变量
+	// 初始化变a量
 	gimbal.pitch.expect_angle = AHRS.euler_angle.pitch;
 	gimbal.yaw.expect_angle = AHRS.euler_angle.yaw;
 }
+
+int test = 0;
 /**
  * @brief 云台任务
  * @note 该函数定义为弱函数，可以依此为模板定义新的同名函数替换
  */
 __weak void Gimbal_Task(void *conifg)
 {
-	float temp,temp1,temp2;
-	static float power;
-	// 获取话题
-	Robo_Get_Message_Cmd("Set_Gimbal_Yaw_Angle", gimbal.yaw.expect_angle);
-	Robo_Get_Message_Cmd("Set_Gimbal_Pitch_Angle", gimbal.pitch.expect_angle);
-	Robo_Get_message_Data("Set_Gimbal_Imu_Data", (void*)&gimbal.imu);
-	if (robo_control_flag.remote_off)
+	/*if (RC_Ctrl.rc.s1 == RC_S_MID)
 	{
-		Motor_Send_Data(gimbal.yaw.motor,0);
-		Motor_Send_Data(gimbal.pitch.motor,0);
-		return;
-	}
+		test = 1;
+		if (RC_Ctrl.rc.ch0 > 1024)
+		{
+			test = 2;
+			Motor_Send_Data(gimbal.yaw.motor, 12000);
+		} 
+		else if (RC_Ctrl.rc.ch0 < 1024)
+		{
+			test = 3;
+			Motor_Send_Data(gimbal.yaw.motor, -12000);
+		} 
+		else {
+			test =4;
+			Motor_Send_Data(gimbal.yaw.motor, 0);
+		}
+	} */
+	
+	/*if (RC_Ctrl.rc.s1 == RC_S_UP)
+	{
+	Motor_Send_Data(gimbal.yaw.motor, 8000);
+	} else if (RC_Ctrl.rc.s1 == RC_S_DOWM)
+	{
+	Motor_Send_Data(gimbal.yaw.motor, -8000);
+	} else if (RC_Ctrl.rc.s1 == RC_S_MID)
+	{
+	Motor_Send_Data(gimbal.yaw.motor, 0);
+	}*/
+	
+	//Motor_Send_Data(gimbal.yaw.motor, -8000);
 
-	// yaw闭环
-	temp = Zero_Crossing_Process(2 * PI, gimbal.yaw.expect_angle + PI, gimbal.imu->yaw + PI);
-	Robo_Get_Message_Cmd("Set_AA_on", temp1);
-	if(temp1)
-	{
-		gimbal.yaw.expect_speed = Basic_PID_Controller(&gimbal.yaw.position_PID, temp, gimbal.imu->yaw + PI);
-		gimbal.yaw.send_data = Basic_PID_Controller(&gimbal.yaw.speed_PID,gimbal.yaw.expect_speed,Get_Motor_Speed_Data(gimbal.yaw.motor));
-	}
-	else
-	{
-		gimbal.yaw.expect_speed = Basic_PID_Controller(&gimbal.yaw.position_PID, temp, gimbal.imu->yaw + PI);
-		gimbal.yaw.send_data = Basic_PID_Controller(&gimbal.yaw.speed_PID,gimbal.yaw.expect_speed,Get_Motor_Speed_Data(gimbal.yaw.motor));
-	}
-	Motor_Send_Data(gimbal.yaw.motor,gimbal.yaw.send_data);
+	// float temp,temp1,temp2;
+	// static float power;
+	// // 获取话题
+	// Robo_Get_Message_Cmd("Set_Gimbal_Yaw_Angle", gimbal.yaw.expect_angle);
+	// Robo_Get_Message_Cmd("Set_Gimbal_Pitch_Angle", gimbal.pitch.expect_angle);
+	// Robo_Get_message_Data("Set_Gimbal_Imu_Data", (void*)&gimbal.imu);
+	// if (robo_control_flag.remote_off)
+	// {
+	// 	Motor_Send_Data(gimbal.yaw.motor,0);
+	// 	Motor_Send_Data(gimbal.pitch.motor,0);
+	// 	return;
+	// }
+
+	// // yaw闭环
+	// temp = Zero_Crossing_Process(2 * PI, gimbal.yaw.expect_angle + PI, gimbal.imu->yaw + PI);
+	// // Robo_Get_Message_Cmd("Set_AA_on", temp1);
+	// // if(temp1)
+	// // {
+	// 	gimbal.yaw.expect_speed = Basic_PID_Controller(&gimbal.yaw.position_PID, temp, gimbal.imu->yaw + PI);
+	// 	gimbal.yaw.send_data = Basic_PID_Controller(&gimbal.yaw.speed_PID,gimbal.yaw.expect_speed,Get_Motor_Speed_Data(gimbal.yaw.motor));
+	// // }
+	// // else
+	// // {
+	// // 	gimbal.yaw.expect_speed = Basic_PID_Controller(&gimbal.yaw.position_PID, temp, gimbal.imu->yaw + PI);
+	// // 	gimbal.yaw.send_data = Basic_PID_Controller(&gimbal.yaw.speed_PID,gimbal.yaw.expect_speed,Get_Motor_Speed_Data(gimbal.yaw.motor));
+	// // }
+	// Motor_Send_Data(gimbal.yaw.motor,gimbal.yaw.send_data);
 
 	
-	// pitch闭环
-	temp = Zero_Crossing_Process(2 * PI, gimbal.pitch.expect_angle + PI, gimbal.imu->pitch + PI);
-	Robo_Get_Message_Cmd("Set_AA_on", temp1);
-	if(temp1)
-	{
-		gimbal.pitch.expect_speed = Basic_PID_Controller(&gimbal.pitch.position_PID, temp, gimbal.imu->pitch + PI);
-		temp2 = (-9e-08f * gimbal.pitch.expect_angle + 0.0002f) * gimbal.pitch.expect_angle + 0.6147f;
-		gimbal.pitch.send_data = Basic_PID_Controller(&gimbal.pitch.speed_PID,gimbal.pitch.expect_speed,Get_Motor_Speed_Data(gimbal.pitch.motor)) +temp2;
-	}
-	else
-	{
-		gimbal.pitch.expect_speed = Basic_PID_Controller(&gimbal.pitch.position_PID, temp, gimbal.imu->pitch + PI);
-		temp2 = (-9e-08f * gimbal.pitch.expect_angle + 0.0002f) * gimbal.pitch.expect_angle + 0.6147f;
-		gimbal.pitch.send_data = Basic_PID_Controller(&gimbal.pitch.speed_PID,gimbal.pitch.expect_speed,Get_Motor_Speed_Data(gimbal.pitch.motor)) +temp2;
-	}
-	Motor_Send_Data(gimbal.pitch.motor,gimbal.pitch.send_data);
+	// // pitch闭环
+	// temp = Zero_Crossing_Process(2 * PI, gimbal.pitch.expect_angle + PI, gimbal.imu->pitch + PI);
+	// // Robo_Get_Message_Cmd("Set_AA_on", temp1);
+	// // if(temp1)
+	// // {
+	// 	gimbal.pitch.expect_speed = Basic_PID_Controller(&gimbal.pitch.position_PID, temp, gimbal.imu->pitch + PI);
+	// 	// temp2 = (-9e-08f * gimbal.pitch.expect_angle + 0.0002f) * gimbal.pitch.expect_angle + 0.6147f;
+	// 	gimbal.pitch.send_data = Basic_PID_Controller(&gimbal.pitch.speed_PID,gimbal.pitch.expect_speed,Get_Motor_Speed_Data(gimbal.pitch.motor)) +temp2;
+	// // }
+	// // else
+	// // {
+	// // 	gimbal.pitch.expect_speed = Basic_PID_Controller(&gimbal.pitch.position_PID, temp, gimbal.imu->pitch + PI);
+	// // 	temp2 = (-9e-08f * gimbal.pitch.expect_angle + 0.0002f) * gimbal.pitch.expect_angle + 0.6147f;
+	// // 	gimbal.pitch.send_data = Basic_PID_Controller(&gimbal.pitch.speed_PID,gimbal.pitch.expect_speed,Get_Motor_Speed_Data(gimbal.pitch.motor)) +temp2;
+	// // }
+	// Motor_Send_Data(gimbal.pitch.motor,-gimbal.pitch.send_data);
+	
 }

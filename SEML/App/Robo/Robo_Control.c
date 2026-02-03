@@ -45,19 +45,6 @@ __weak void Remote_Control(void)
 	temp = Get_Motor_Position_Data(motor);
 	
 	Robo_Push_Message_Cmd("Real_Chassis_Yaw_Angle", temp);
-
-	// S1_UP开启小陀螺
-	// if(RC_Ctrl.rc.s1 == 1)
-	// {
-	// 	if (RC_Ctrl.rc.ch0 > DR16_RC_OFFSET || RC_Ctrl.rc.ch1 > DR16_RC_OFFSET) {
-	// 		temp = PI;
-	// 		Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
-	// 	} else {
-	// 		temp = 1.3f * PI;
-	// 		Robo_Push_Message_Cmd("Set_Move_W_Speed", temp);
-	// 	}
-		
-	// }
 }
 
 __weak void Robo_Control_Init(void *config)
@@ -76,6 +63,7 @@ __weak void Robo_Control_Task(void *config)
 	uint32_t temp;
 	float temp_f;
 	int flag;
+	int spin_flag;
 	temp_f = AHRS.euler_angle.yaw;
 	Robo_Push_message_Data("Set_Gimbal_Imu_Data", (void *)&AHRS.euler_angle, sizeof(AHRS.euler_angle));
 	Robo_Push_Message_Cmd("Real_Chassis_Yaw_Angle", temp_f);
@@ -91,12 +79,14 @@ __weak void Robo_Control_Task(void *config)
 		flag = 0;
 		Robo_Push_Message_Cmd("Set_AA_on", flag);
 
-	} else if (RC_Ctrl.rc.s1 == RC_S_MID || RC_Ctrl.rc.s1 == RC_S_UP) {
+	} else if (RC_Ctrl.rc.s1 == RC_S_MID) {
 		control.remote_source = Scource_Remote;
 		robo_control_flag.remote_off = 0;
 		Remote_Control();
 		flag = 0;
 		Robo_Push_Message_Cmd("Set_AA_on", flag);
+		spin_flag = 0;
+		Robo_Push_Message_Cmd("Spinning_on", spin_flag);
 		// s2模式
 		switch (RC_Ctrl.rc.s2)
 		{
@@ -117,6 +107,40 @@ __weak void Robo_Control_Task(void *config)
 			Robo_Push_Message_Cmd("Shoot_Mode", temp);
 			flag = 1;
 			Robo_Push_Message_Cmd("Set_AA_on", flag);
+			break;
+		default:
+			break;
+		}
+	} else if (RC_Ctrl.rc.s1 == RC_S_UP) {
+		control.remote_source = Scource_Remote;
+		robo_control_flag.remote_off = 0;
+		Remote_Control();
+		temp = Shoot_Off;
+		Robo_Push_Message_Cmd("Shoot_Mode", temp);
+		flag = 0;
+		Robo_Push_Message_Cmd("Set_AA_on", flag);
+		spin_flag = 0;
+		Robo_Push_Message_Cmd("Spinning_on", spin_flag);
+		// s2模式
+		switch (RC_Ctrl.rc.s2)
+		{
+		case RC_S_DOWM:
+			spin_flag = 0;
+			Robo_Push_Message_Cmd("Spinning_on", spin_flag);
+			flag = 0;
+			Robo_Push_Message_Cmd("Set_AA_on", flag);
+			break;
+		case RC_S_MID:
+			spin_flag = 0;
+			Robo_Push_Message_Cmd("Spinning_on", spin_flag);
+			flag = 1;
+			Robo_Push_Message_Cmd("Set_AA_on", flag);
+			break;
+		case RC_S_UP:
+			flag = 0;
+			Robo_Push_Message_Cmd("Set_AA_on", flag);
+			spin_flag = 1;
+			Robo_Push_Message_Cmd("Spinning_on", spin_flag);
 			break;
 		default:
 			break;

@@ -19,7 +19,7 @@ typedef struct
 	Control_Scource_t remote_source;
 }Task_Control_t;
 
-extern Keyboard_t keyboard;
+// extern Keyboard_t keyboard;
 
 void Robo_Control_Init(void *config);
 void Robo_Control_Task(void *config);

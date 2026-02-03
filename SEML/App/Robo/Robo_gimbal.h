@@ -2,6 +2,8 @@
 #define _ROBO_GIMBAL_H_
 #include "SEML_common.h"
 #include "Robo_common.h"
+#include "Robo_Control.h"
+#include "Robo_Common.h"
 #include "Dji_Motor.h"
 #include "PID.h"
 #include "EzTuner.h"

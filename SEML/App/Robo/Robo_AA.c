@@ -71,40 +71,40 @@ float solve_ramp_exp(float x)
 }
 
 struct SolveTrajectoryParams st;
-struct tar_pos tar_position[4]; //?????????
-float t = 0.5f; // ????
+struct tar_pos tar_position[4]; //最多四块装甲板
+float t = 0.5f; // 飞行时间
 
 float absolute_pitch = 0.0f, absolute_yaw = 0.0f, expect_delta_pitch = 0.0f, expect_delta_yaw = 0.0f;
 float last_non_zero_pitch = 0.0f, last_non_zero_yaw = 0.0f;
 float temp;
 
 
-/*
-@brief ???????????
-@param s:m ??
-@param v:m/s ??
-@param angle:rad ??
-@return z:m
+/**
+* @brief 单方向空气阻力模型
+* @param s:m 距离
+* @param v:m/s 速度
+* @param angle:rad 角度
+* @return z:m
 */
 float monoDirectionalAirResistanceModel(float s, float v, float angle)
 {
     float z;
-    //t???v?angle??????
+    //t为给定v与angle时的飞行时间
     t = (float)((exp(st.k * s) - 1) / (st.k * v * cos(angle)));
-    //z???v?angle????
+    //z为给定v与angle时的高度
     z = (float)(v * sin(angle) * t - GRAVITY * t * t / 2);
     return z;
 }
 
 
-/*
-@brief ??????
-@param s:m ??
-@param v:m/s ??
-@param angle:rad ??
-@return z:m
+/**
+* @brief 完全空气阻力模型
+* @param s:m 距离
+* @param v:m/s 速度
+* @param angle:rad 角度
+8 @return z:m
 */
-//TODO ??????
+//TODO 完整弹道模型
 float completeAirResistanceModel(float s, float v, float angle)
 {
 		
@@ -123,12 +123,12 @@ float completeAirResistanceModel(float s, float v, float angle)
     return z;
 }
 
-/*
-@brief pitch???
-@param s:m ??
-@param z:m ??
-@param v:m/s
-@return angle_pitch:rad
+/**
+* @brief pitch轴弹道补偿
+* @param s:m 距离
+* @param z:m 高度
+* @param v:m/s
+* @return angle_pitch:rad
 */
 float pitchTrajectoryCompensation(float s, float z, float v)
 {
@@ -142,7 +142,7 @@ float pitchTrajectoryCompensation(float s, float z, float v)
 				
         angle_pitch = atan2(z_temp, s); // rad
         z_actual = monoDirectionalAirResistanceModel(s, v, angle_pitch);
-				dz = 0.3*(z - z_actual);
+		dz = 0.3*(z - z_actual);
         z_temp = z_temp + dz;
         if (fabsf(dz) < 0.00001)
         {
@@ -152,9 +152,9 @@ float pitchTrajectoryCompensation(float s, float z, float v)
     return angle_pitch;		
 }
 
-/*
-@brief ?????????????? ??????
-@param inAutoAiming		The condition to enable auto aiming. Release: mouse right button	| Debug: remote control left switch down
+/**
+* @brief 根据最优决策得出被击打装甲板 自动解算弹道
+* @param inAutoAiming The condition to enable auto aiming. Release: mouse right button	| Debug: remote control left switch down
 */
 void autoSolveTrajectory(uint32_t inAutoAiming)
 {
@@ -172,19 +172,19 @@ void autoSolveTrajectory(uint32_t inAutoAiming)
 		float *aim_y=&aim_y_data;
 		float *aim_z=&aim_z_data;
 	
-    // ????
+    // 线性预测
     float timeDelay = st.bias_time/1000.0 + t;
     st.tar_yaw += st.v_yaw * timeDelay;
 
-    //??????????
-    //???id??,????????,?????
+    //计算四块装甲板的位置
+    //装甲板id顺序，以四块装甲板为例，逆时针编号
     //      2
     //   3     1
     //      0
-		int use_1 = 1;
-		int i = 0;
-    int idx = 0; // ??????
-    //armor_num = ARMOR_NUM_BALANCE ?????
+	int use_1 = 1;
+	int i = 0;
+    int idx = 0; // 选择的装甲板
+    //armor_num = ARMOR_NUM_BALANCE 为平衡步兵
     if (st.armor_num == ARMOR_NUM_BALANCE) {
         for (i = 0; i<2; i++) {
             float tmp_yaw = st.tar_yaw + i * PI;
@@ -197,7 +197,7 @@ void autoSolveTrajectory(uint32_t inAutoAiming)
 
         float yaw_diff_min = fabsf(*yaw - tar_position[0].yaw);
 
-        //??????? ???????????
+        //因为是平衡步兵 只需判断两块装甲板即可
         float temp_yaw_diff = fabsf(*yaw - tar_position[1].yaw);
         if (temp_yaw_diff < yaw_diff_min)
         {
@@ -206,17 +206,17 @@ void autoSolveTrajectory(uint32_t inAutoAiming)
         }
 
 
-    } else if (st.armor_num == ARMOR_NUM_OUTPOST) {  //???
+    } else if (st.armor_num == ARMOR_NUM_OUTPOST) {  //前哨站
         for (i = 0; i<3; i++) {
             float tmp_yaw = st.tar_yaw + i * 2.0 * PI/3.0;  // 2/3PI
-            float r =  (st.r1 + st.r2)/2;   //???r1=r2 ???????
+            float r =  (st.r1 + st.r2)/2;   //理论上r1=r2 这里取个平均值
             tar_position[i].x = st.xw - r*cos(tmp_yaw);
             tar_position[i].y = st.yw - r*sin(tmp_yaw);
             tar_position[i].z = st.zw;
             tar_position[i].yaw = tmp_yaw;
         }
 
-        //TODO ??????? ?????????,????????
+        //TODO 选择最优装甲板 选板逻辑你们自己写，这个一般给英雄用
 
 
     } else {
@@ -250,7 +250,8 @@ void autoSolveTrajectory(uint32_t inAutoAiming)
 	//Conditionally start auto aiming
 	if(inAutoAiming==1 && auto_aiming_control.receive.tracking==1)
 	{
-				absolute_pitch = -pitchTrajectoryCompensation(sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)) - st.s_bias, aim_z_data + st.z_bias, st.current_v);
+		//absolute_pitch = -pitchTrajectoryCompensation(sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)) - st.s_bias, aim_z_data - st.z_bias, st.current_v);
+		absolute_pitch = -pitchTrajectoryCompensation(sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)) - st.s_bias, aim_z_data + st.z_bias, st.current_v);
         //absolute_pitch = math_atan((aim_z_data - st.z_bias)/sqrt((aim_x_data) * (aim_x_data) + (aim_y_data) * (aim_y_data)));
         absolute_yaw = math_atan2(-st.yw,-st.xw);
 

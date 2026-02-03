@@ -6,6 +6,8 @@ void Shoot_Open_Fire(float fire_rate);
 void Shoot_Close_Fire(void);
 void Shoot_Recover(void);
 
+float test_fire_send;
+
 /**
  * @brief 发射机构任务初始化
  * 该函数执行发射机构任务相关的初始化操作
@@ -56,7 +58,9 @@ __weak void Shoot_Init(void)
  */
 __weak void Shoot_Task(void *conifg)
 {
-	float temp,fric_expect_speed;
+	Shoot_Open_Fire(-1.5f);
+	
+	/*float temp,fric_expect_speed;
 	uint32_t temp_int;
 	// 获取话题
 	Robo_Get_Message_Cmd("Set_Fric_Speed", fric_expect_speed);
@@ -86,6 +90,7 @@ __weak void Shoot_Task(void *conifg)
 	Robo_Get_Message_Cmd("Recover", temp);
 	if(temp)
 		Shoot_Recover();
+		*/
 }
 
 static void Shoot_Recover(void)
@@ -167,6 +172,7 @@ static void Shoot_Open_Fire(float fire_rate)
 		shoot.dial.expect_speed = fire_rate * -360 * 1.5f;
 	shoot.dial.send_data = Basic_PID_Controller(&shoot.dial.speed_PID, shoot.dial.expect_speed, Get_Motor_Speed_Data(shoot.dial.motor));
 	Motor_Send_Data(shoot.dial.motor, shoot.dial.send_data);
+	test_fire_send = shoot.dial.send_data;
 }
 
 /**
