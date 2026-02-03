@@ -247,6 +247,7 @@
 
 
 
+
 //Robo_Shoot.c
 //Motor Electric param
 #define FRIC_L_ID 3
@@ -263,10 +264,9 @@
 #define FRIC_KI 600
 #define FRIC_KD 0
 
-#define DIAL_Speed_KP 35
+#define DIAL_Speed_KP 37
 #define DIAL_Speed_KI 0
 #define DIAL_Speed_KD 0
-
 
 #define DIAL_Position_KP 1
 #define DIAL_Position_KI 0

@@ -3,6 +3,10 @@
 /**
  * @brief 电机控制数据最大值
  */
+
+
+
+//  发送的最大整数值不能超过这个值，否则会报错
 const int16_t dji_motor_control_max[4] =
 		{
 				16384, // DJI_Motor_C620
@@ -29,7 +33,12 @@ const float dji_motor_gear_ratio[4] =
 };
 DJI_Motor_Tx_Buffer_t DJI_Motor_Tx[MAX_SEND_ID_NUM];
 
+
+
+
+
 static void DJI_Motor_Timeout_Callback(Dji_Motor_t *config)
+
 {
 	DJI_Motor_Send(config, 0);
 	config->motor.position = 0;
@@ -39,6 +48,11 @@ static void DJI_Motor_Timeout_Callback(Dji_Motor_t *config)
 	config->motor.position_gear = 0;
 	config->motor.speed_gear = 0;
 }
+
+
+
+
+
 
 /**
  * @brief 大疆电调的接收回调函数
@@ -81,6 +95,8 @@ static DJI_Motor_Tx_Buffer_t *DJI_Motor_TxBuffer_Init(Dji_Motor_t *motor, uint16
 	}
 	return NULL;
 }
+
+
 
 /**
  * @brief 获取电机发送报文id

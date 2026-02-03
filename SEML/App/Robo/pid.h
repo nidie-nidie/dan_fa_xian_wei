@@ -14,8 +14,15 @@
   @endverbatim
   ****************************(C) COPYRIGHT 2016 DJI****************************
   */
+ 
+
+// 如果不存在pid 头文件就定义它
+// 这里的顶格写和有缩进的形式实际上没有区别，这里的ifn 和 def 本征上都包含了一种判断性的关系
+
 #ifndef PID_H
 #define PID_H
+
+
 #include "stdint.h"
 //#include "struct_typedef.h"
 enum PID_MODE

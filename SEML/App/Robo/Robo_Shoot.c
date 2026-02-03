@@ -6,6 +6,8 @@ void Shoot_Open_Fire(float fire_rate);
 void Shoot_Close_Fire(void);
 void Shoot_Recover(void);
 
+
+
 float test_fire_send;
 
 /**
@@ -13,6 +15,11 @@ float test_fire_send;
  * 该函数执行发射机构任务相关的初始化操作
  * @note 该函数定义为弱函数，可以依此为模板定义新的同名函数替换
  */
+
+
+
+
+
 __weak void Shoot_Init(void)
 {
 	static Dji_Motor_t fric_L_motor, fric_R_motor, fric_M_motor, dial_motor;
@@ -103,6 +110,7 @@ static void Shoot_Recover(void)
  * @brief 开启摩擦轮
  * @param expect_speed 摩擦轮转速
  */
+
 static void Shoot_Open_Firc(float expect_speed)
 {
 	// 摩擦轮速度闭环
@@ -117,8 +125,12 @@ static void Shoot_Open_Firc(float expect_speed)
 /**
  * @brief 关闭摩擦轮
  */
+
+
+ 
 static void Shoot_Close_Firc(void)
 {
+
 	static uint32_t firc_stop_count;
 	if (shoot.fric_L.expect_speed != 0 || shoot.fric_R.expect_speed != 0)
 		firc_stop_count = 200;
@@ -132,8 +144,11 @@ static void Shoot_Close_Firc(void)
 		shoot.fric_R.expect_speed = 0;
 		shoot.fric_R.send_data = Basic_PID_Controller(&shoot.fric_R.speed_PID, shoot.fric_R.expect_speed, Get_Motor_Speed_Data(shoot.fric_R.motor));
 		Motor_Send_Data(shoot.fric_R.motor, shoot.fric_R.send_data);
+
 	}
+
 	else
+
 	{
 		// 关闭摩擦轮
 		shoot.fric_L.send_data = 0;
@@ -150,6 +165,8 @@ uint16_t block_time = 0;
  * @brief 拨弹盘连发
  * @param fire_rate 射速
  */
+
+
 static void Shoot_Open_Fire(float fire_rate)
 {
 	shoot.dial.expect_speed = fire_rate * -360 * 1.5f;

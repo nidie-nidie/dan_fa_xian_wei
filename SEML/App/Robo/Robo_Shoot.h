@@ -8,6 +8,9 @@
 
 #define dial_add 180
 
+
+
+
 typedef struct 
 {
 	Motor_t *motor;
@@ -15,6 +18,9 @@ typedef struct
     float send_data;
 	float expect_speed;
 }Shoot_friction_t;
+
+
+
 
 typedef struct 
 {
@@ -26,6 +32,12 @@ typedef struct
 	float expect_angle;
 }Shoot_Dial_t;
 
+
+
+
+
+
+// 
 typedef struct
 {
     Shoot_friction_t fric_L;
